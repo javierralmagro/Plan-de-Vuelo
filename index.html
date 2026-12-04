@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121315">
+<meta name="description" content="Organiza tu estudio, guarda tus apuntes en PDF y hazte tests sacados de ellos.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plan de vuelo">
+<title>Plan de vuelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm cockpit for exam season — precise, quiet, one orange pointer.
+   IDEA: a flight instrument panel; the study timer is a round gauge.
+   PICTURE: large dial with minute ticks and an orange sweep for the pomodoro.
+   COLOUR and TYPE: aluminium/black with safety orange; Geist + Geist Mono numerals.
+   LAYOUT: app shell, bottom tab bar on phones, cards in one column, two above 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#121315);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#111214,#ececee);--mut:light-dark(#5c6068,#9da1a9);--line:light-dark(#d4d6da,#2d2f34);--acc:#ff4f00;--acc2:light-dark(#fff0e8,#3a1a0c);--ok:light-dark(#0b7a4b,#3ccf8e);--bad:light-dark(#c4202f,#ff6b78)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 18px;font-weight:600;text-wrap:balance}h2{font-size:18px;margin:0 0 12px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:6px 16px;line-height:1.3;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--acc);flex:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}.num{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:38px;padding:0 12px;border-radius:99px;font-size:15px;display:inline-flex;align-items:center;gap:8px}.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:end}label{display:grid;gap:4px;font-size:14px;color:var(--mut)}label.row{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px}
+.wrap{max-width:1040px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(4vw,14px) 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}.brand img{width:30px;height:30px;border-radius:8px}
+.top .acts{display:flex;gap:8px;align-items:center}.ibtn{min-height:40px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px}.ibtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{display:grid;justify-items:center;gap:2px;padding:9px 4px 8px;color:var(--mut);text-decoration:none;font-size:13px}.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}.tabs a.on{color:var(--acc);font-weight:600}
+@media(min-width:900px){body{padding-bottom:0}.tabs{position:sticky;top:0;bottom:auto;max-width:1040px;margin:0 auto;border:1px solid var(--line);border-radius:0 0 14px 14px}.tabs a{grid-auto-flow:column;justify-content:center;gap:8px;font-size:15px;padding:12px}}
+</style>
+<nav class="tabs" id="tabs">
+<a href="#hoy" data-v="hoy"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Hoy</a>
+<a href="#examenes" data-v="examenes"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Exámenes</a>
+<a href="#apuntes" data-v="apuntes"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>Apuntes</a>
+<a href="#tests" data-v="tests"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Tests</a>
+</nav>
+<div class="wrap">
+<header class="top"><div class="brand"><img src="icons/icon-192.png" alt="">Plan de vuelo</div>
+<div class="acts"><button class="ibtn" id="binstall" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Instalar</button><a class="ibtn" href="#ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.2 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></header>
+
+<style>
+.hoy-top{display:grid;gap:18px;align-items:center;margin-bottom:14px}@media(min-width:760px){.hoy-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.gauge{position:relative;aspect-ratio:1;max-width:min(400px,82vw);width:100%;margin:0 auto}.gauge svg{position:absolute;inset:0;width:100%;height:100%}
+.gread{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:2px}
+#gtime{font:500 clamp(48px,13vw,72px)/1 "Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}#gmode{font-size:14px;color:var(--acc);font-weight:600}#gsub{font-size:15px;color:var(--mut);max-width:200px}
+.tctl{display:grid;gap:14px}.btns{display:flex;flex-wrap:wrap;gap:8px}.btns .pri{min-width:140px}
+.set{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mut)}.set input{width:80px}
+.grid2{display:grid;gap:14px}@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}.grid2 .card{margin:0}}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:center;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;border-radius:0;min-height:0}.prow:first-child{border-top:0}
+.bar{grid-column:1/-1;height:8px;border-radius:9px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:150px;margin-bottom:6px}.week div{display:grid;align-content:end;justify-items:center;gap:4px;height:100%;font-size:13px;color:var(--mut)}.week i{width:100%;max-width:38px;background:var(--acc);border-radius:6px 6px 2px 2px;min-height:2px}
+ul.l{list-style:none;padding:0;margin:0}ul.l li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}ul.l li:first-child{border:0}ul.l li span.g{flex:1}
+.x{min-height:36px;padding:0 10px;font-size:14px}
+</style>
+<section class="view" id="v-hoy">
+<h1>Hoy</h1>
+<div class="hoy-top">
+ <div class="gauge"><svg viewBox="0 0 300 300" aria-hidden="true"><g id="ticks"></g><circle cx="150" cy="150" r="118" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="garc" cx="150" cy="150" r="118" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 150 150)"/><g id="gneedle"><path d="M150 18l7 14h-14z" fill="var(--acc)"/></g></svg>
+ <div class="gread"><span id="gmode">Enfoque</span><b id="gtime">25:00</b><span id="gsub">Elige asignatura</span></div></div>
+ <div class="tctl">
+  <div class="chips" id="tsubs"></div>
+  <div class="btns"><button class="pri" id="bstart">Empezar</button><button id="bskip">Saltar fase</button><button id="bstop">Terminar y guardar</button></div>
+  <div class="set"><label>Enfoque (min)<input type="number" id="sfocus" min="5" max="120" inputmode="numeric"></label><label>Descanso (min)<input type="number" id="sbrk" min="1" max="60" inputmode="numeric"></label></div>
+  <div><b class="num" id="todayMin">0 min</b> <span class="mut">estudiados hoy</span></div>
+ </div>
+</div>
+<div class="grid2">
+ <div class="card"><h2>Plan de hoy</h2><div class="set" style="margin-bottom:6px"><label>Horas disponibles hoy<input type="number" id="sdaily" min="0.5" max="16" step="0.5" inputmode="decimal"></label></div><p class="mut" style="margin:4px 0 6px">Reparto según lo cerca que está cada examen. Toca una asignatura para empezar con ella.</p><div id="plan"></div></div>
+ <div class="card"><h2>Próximos exámenes</h2><div id="nextEx"></div></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Últimos 7 días</h2><div class="week" id="week"></div><div id="weekSub"></div></div>
+<div class="card"><h2>Sesiones de hoy</h2><form id="fman" class="form" style="margin-bottom:10px"><label>Asignatura<select id="manSub"></select></label><label>Minutos<input type="number" id="manMin" min="1" max="600" value="30" inputmode="numeric"></label><button>Añadir a mano</button></form><ul class="l" id="sesList"></ul></div>
+</section>
+
+<style>
+.exrow{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:14px;align-items:center}.cd{text-align:center;border-radius:12px;padding:8px 4px;background:var(--acc2)}.cd b{display:block;font:500 34px/1 "Geist Mono",ui-monospace,monospace}.cd span{font-size:13px;color:var(--mut)}
+.cd.past{background:var(--bg)}.exrow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+@media(max-width:480px){.exrow{grid-template-columns:72px minmax(0,1fr)}.exrow .acts{grid-column:1/-1;justify-content:start}}
+.subrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.subrow:first-child{border:0}.subrow input[type=color]{width:44px;padding:2px;flex:none}.subrow .g{flex:1}
+</style>
+<section class="view" id="v-examenes" hidden>
+<h1>Exámenes</h1>
+<div class="card" id="exFormCard"><h2 id="exFormT">Añadir examen</h2><form id="fex" class="form"><label>Asignatura<select id="exSub" required></select></label><label>Fecha<input type="date" id="exDate" required></label><label>Hora<input type="time" id="exTime"></label><label>Notas<input id="exNote" placeholder="Aula, temas que entran…"></label><button class="pri">Guardar examen</button></form></div>
+<div id="exList"></div>
+<div class="card"><h2>Asignaturas</h2><div id="subList"></div><form id="fsub" style="display:flex;gap:8px;margin:12px 0 10px"><input id="subName" placeholder="Nueva asignatura" maxlength="60"><button class="pri">Añadir</button></form><p class="mut" style="margin:0 0 8px">Sugerencias:</p><div class="chips" id="presets"></div></div>
+</section>
+
+<style>
+.file{position:relative;display:inline-flex;align-items:center;justify-content:center}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop.over{outline:2px dashed var(--acc)}
+.doc{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.doc:first-child{border:0}.doc .g{flex:1}.doc svg{width:28px;height:28px;flex:none;stroke:var(--mut);fill:none;stroke-width:1.6}
+.prog{font-size:14px;margin-top:8px;white-space:pre-line}
+</style>
+<section class="view" id="v-apuntes" hidden>
+<h1>Apuntes</h1>
+<div class="card drop" id="drop"><h2>Subir PDF</h2><p class="mut" style="margin-top:0">La app lee el texto de tus PDF y lo guarda en este dispositivo para sacar de él las preguntas. Los PDF escaneados (fotos de hojas) no tienen texto y no sirven. En el ordenador también puedes arrastrarlos aquí.</p>
+<div class="form"><label>Asignatura<select id="upSub"></select></label><span class="file"><button class="pri" type="button" tabindex="-1">Elegir PDF</button><input type="file" id="upFile" multiple accept="application/pdf,.pdf"></span></div>
+<div id="upProg" class="prog"></div></div>
+<div class="chips" id="docFilter" style="margin-bottom:12px"></div>
+<div class="card"><div id="docList"></div></div>
+</section>
+
+<style>
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.qprog{height:6px;background:var(--bg);border-radius:9px;overflow:hidden;margin-bottom:16px}.qprog i{display:block;height:100%;background:var(--acc)}
+.qkind{font-size:13px;color:var(--acc);font-weight:600;margin-bottom:6px}
+.qtext{font-size:19px;line-height:1.5;margin:0 0 16px;white-space:pre-wrap}
+.opts{display:grid;gap:8px}.opt{text-align:left;padding:12px 14px;min-height:52px;display:flex;gap:12px;align-items:flex-start;line-height:1.4}.opt b{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:13px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}.opt.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tf button{min-height:56px;font-weight:600}
+.mrow{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.mrow:first-of-type{border:0}.mrow.ok select{border-color:var(--ok)}.mrow.ko select{border-color:var(--bad)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bg)}.fb blockquote{margin:8px 0 0;padding-left:12px;border-left:3px solid var(--acc);white-space:pre-wrap}.fb .src{margin-top:6px}
+.score{font:500 clamp(56px,14vw,88px)/1 "Geist Mono",ui-monospace,monospace;color:var(--acc)}
+.docpick{display:grid;gap:8px;max-height:240px;overflow:auto;padding:4px 0}
+.hrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.hrow:first-child{border:0}.hrow .g{flex:1;min-width:140px}.pct{font-family:"Geist Mono",ui-monospace,monospace;font-weight:500}
+</style>
+<section class="view" id="v-tests" hidden>
+<h1>Tests</h1>
+<div id="quizBox"></div>
+<div class="card" id="genCard"><h2>Nuevo test</h2>
+<p class="mut" style="margin-top:0">Las preguntas se crean al momento a partir de frases de tus PDF: rellenar huecos, verdadero o falso, definiciones, relacionar conceptos y respuesta escrita. Cada test sale distinto y se insiste más en lo que fallas.</p>
+<form id="fgen" style="display:grid;gap:12px">
+<div class="form"><label>Asignatura<select id="gSub"></select></label><label>Preguntas<select id="gN"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label><label>Nivel<select id="gDif"><option value="básico">Básico (huecos y V/F)</option><option value="examen" selected>Examen (mezcla)</option><option value="difícil">Difícil (más escritura)</option></select></label></div>
+<div><span class="mut">PDF a usar</span><div class="docpick" id="gDocs"></div></div>
+<div class="form" id="gPages" hidden><label>Desde la página<input type="number" id="gFrom" min="1" inputmode="numeric"></label><label>Hasta la página<input type="number" id="gTo" min="1" inputmode="numeric"></label></div>
+<label>Solo frases que contengan (opcional, separa con comas)<input id="gFocus" placeholder="p. ej. capa límite, Reynolds" maxlength="200"></label>
+<div class="btns"><button class="pri" id="bgen">Crear test</button><button type="button" id="bfails">Repasar mis fallos</button></div></form>
+<div id="genStat" class="prog"></div></div>
+<div class="card"><h2>Historial</h2><div id="hist"></div></div>
+</section>
+
+<section class="view" id="v-ajustes" hidden>
+<h1>Ajustes</h1>
+<div class="card"><h2>Copia de seguridad</h2><p class="mut" style="margin-top:0">Tus datos se guardan solo en este dispositivo. Exporta una copia para pasarlos al ordenador o al móvil, o por si cambias de dispositivo. La copia incluye asignaturas, exámenes, sesiones, el texto de tus PDF y tus tests.</p>
+<div class="btns"><button class="pri" id="bexp">Exportar copia</button><span class="file"><button type="button" tabindex="-1">Importar copia</button><input type="file" id="fimp" accept="application/json,.json"></span></div><div class="prog" id="bkStat"></div></div>
+<div class="card"><h2>Temporizador</h2>
+<div style="display:grid;gap:10px"><label class="row"><input type="checkbox" id="oSound">Sonido al terminar cada fase</label><label class="row"><input type="checkbox" id="oWake">Mantener la pantalla encendida mientras corre</label><label class="row"><input type="checkbox" id="oNotif">Avisos (notificación al terminar una fase)</label><label class="row"><input type="checkbox" id="oAuto">Empezar la siguiente fase automáticamente</label></div></div>
+<div class="card"><h2>Almacenamiento</h2><p id="stor" class="mut" style="margin-top:0">—</p><button id="bwipe">Borrar todos los datos de este dispositivo</button></div>
+<p class="mut">Plan de vuelo funciona sin conexión y no envía tus datos a ningún sitio. Lector de PDF: pdf.js (Mozilla, licencia Apache 2.0).</p>
+</section>
+</div>
+
+<style>
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}.toast[hidden]{display:none}.toast button{background:transparent;color:var(--acc);border:0;font-weight:600}
+</style>
+<div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button id="toastU">Deshacer</button></div>
+
+<script type="module">
+import { makeTest, isRight, readPdf, pdfPagesToSents, hash, shuffle } from './qgen.js';
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const COLORS=['#ff4f00','#1f6feb','#00a37a','#b54ad1','#d4a000','#e0245e','#0aa2c0','#6b7280'];
+const PRESETS=['Mecánica de vuelo','Aerodinámica','Propulsión','Estructuras aeroespaciales','Mecánica orbital','Materiales aeroespaciales','Termodinámica','Cálculo','Mecánica de fluidos','Sistemas aeroespaciales'];
+const DEF={subjects:[],exams:[],sessions:[],docs:[],quizzes:[],fails:[],qstats:{},settings:{focus:25,brk:5,dailyH:5,sound:true,wake:true,notif:false,auto:true}};
+let S=structuredClone(DEF);
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pday=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const daysLeft=s=>Math.round((pday(s)-today0())/864e5);
+const fdate=s=>new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'numeric',month:'short'}).format(pday(s));
+const sub=id=>S.subjects.find(x=>x.id===id);
+const sname=id=>sub(id)?.name||'Sin asignatura';const scol=id=>sub(id)?.color||'#888';
+const fmin=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+pad(Math.round(m%60))+' min':''):Math.round(m)+' min';
+
+/* ---------- almacenamiento ---------- */
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('plan-de-vuelo',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('docs',{keyPath:'id'});d.createObjectStore('quiz',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const tx=async(st,mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(st,mode),r=fn(t.objectStore(st));t.oncomplete=()=>res(r?.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+ return{get:(st,k)=>tx(st,'readonly',s=>s.get(k)),put:(st,v)=>tx(st,'readwrite',s=>s.put(v)),del:(st,k)=>tx(st,'readwrite',s=>s.delete(k)),all:st=>tx(st,'readonly',s=>s.getAll()),clear:st=>tx(st,'readwrite',s=>s.clear())}})();
+try{const j=localStorage.getItem('pdv');if(j){const o=JSON.parse(j);S={...structuredClone(DEF),...o,settings:{...DEF.settings,...o.settings}}}}catch(e){}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
+function saveNow(){try{localStorage.setItem('pdv',JSON.stringify(S))}catch(e){toast('No se pudo guardar: almacenamiento lleno')}}
+addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+const DOCS={};async function docSents(id){return DOCS[id]||(DOCS[id]=(await idb.get('docs',id))?.sents||[])}
+
+/* ---------- deshacer ---------- */
+let undoS=null,undoT,undoAfter=null;
+function toast(msg,undo,after){clearTimeout(undoT);if(undoAfter){undoAfter();undoAfter=null}
+ $('#toastT').textContent=msg;$('#toastU').hidden=!undo;undoAfter=after||null;$('#toast').hidden=false;
+ undoT=setTimeout(()=>{$('#toast').hidden=true;if(undoAfter){undoAfter();undoAfter=null}},6000)}
+function snapThen(fn,msg,after){const prev=JSON.stringify(S);fn();save();render();toast(msg,true,after);undoS=prev}
+$('#toastU').onclick=()=>{if(!undoS)return;S=JSON.parse(undoS);undoS=null;undoAfter=null;save();render();$('#toast').hidden=true};
+
+/* ---------- navegación ---------- */
+const VIEWS=['hoy','examenes','apuntes','tests','ajustes'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoy';
+ VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));window.scrollTo(0,0);if(v==='ajustes')renderSettings()}
+addEventListener('hashchange',route);
+
+/* ---------- temporizador ---------- */
+{let t='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,L=i%5?8:16,r1=140,r2=r1-L;t+=`<line x1="${150+r1*Math.sin(a)}" y1="${150-r1*Math.cos(a)}" x2="${150+r2*Math.sin(a)}" y2="${150-r2*Math.cos(a)}" stroke="var(--mut)" stroke-width="${i%5?1:2}" opacity="${i%5?.5:.9}"/>`}$('#ticks').innerHTML=t}
+let T={mode:'focus',running:false,end:0,left:S.settings.focus*60,len:S.settings.focus*60,subj:null};
+try{const j=JSON.parse(localStorage.getItem('pdv_timer'));if(j)T=Object.assign(T,j)}catch(e){}
+const saveT2=()=>{try{localStorage.setItem('pdv_timer',JSON.stringify(T))}catch(e){}};
+let ac,wl=null;
+function beep(){if(!S.settings.sound)return;try{ac=ac||new AudioContext();[0,.35,.7].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=i===1?660:880;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+d;g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.start(s);o.stop(s+.3)});navigator.vibrate?.([200,100,200])}catch(e){}}
+async function wake(on){try{if(on&&S.settings.wake&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T.running)wake(true)});
+async function notify(msg){if(!S.settings.notif||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;try{const r=await navigator.serviceWorker?.getRegistration();if(r)r.showNotification('Plan de vuelo',{body:msg,icon:'icons/icon-192.png',badge:'icons/favicon.png',tag:'pdv-timer',renotify:true});else new Notification('Plan de vuelo',{body:msg})}catch(e){}}
+function logSession(sid,m){if(m<1)return;S.sessions.push({id:uid(),s:sid,d:dkey(Date.now()),m:Math.round(m),t:Date.now()});if(S.sessions.length>5000)S.sessions=S.sessions.slice(-5000);save()}
+function setMode(m){T.mode=m;T.len=(m==='focus'?S.settings.focus:S.settings.brk)*60;T.left=T.len;T.running=false;saveT2()}
+function phaseDone(auto){const was=T.mode;if(was==='focus'){logSession(T.subj,(T.len-T.left)/60);setMode('brk')}else setMode('focus');
+ if(auto){beep();notify(was==='focus'?'¡Bloque terminado! Toca descansar '+S.settings.brk+' min.':'Descanso terminado. ¡A por otro bloque!');if(S.settings.auto){T.end=Date.now()+T.left*1000;T.running=true}else wake(false)}
+ saveT2();render();drawT()}
+function tick(){if(T.running){T.left=Math.max(0,(T.end-Date.now())/1000);if(T.left<=0)phaseDone(true)}drawT()}
+function drawT(){const s=Math.ceil(T.left),p=T.len?100*(1-T.left/T.len):0;$('#gtime').textContent=pad(Math.floor(s/60))+':'+pad(s%60);
+ $('#garc').setAttribute('stroke-dasharray',p.toFixed(2)+' 100');$('#gneedle').setAttribute('transform',`rotate(${p*3.6} 150 150)`);
+ const f=T.mode==='focus';$('#garc').style.stroke=f?'var(--acc)':'var(--ok)';$('#gmode').textContent=f?'Enfoque':'Descanso';$('#gmode').style.color=f?'var(--acc)':'var(--ok)';
+ $('#gsub').textContent=T.subj&&sub(T.subj)?sname(T.subj):'Elige asignatura';$('#bstart').textContent=T.running?'Pausar':(T.left<T.len?'Seguir':'Empezar');
+ document.title=T.running?pad(Math.floor(s/60))+':'+pad(s%60)+' · Plan de vuelo':'Plan de vuelo'}
+setInterval(tick,250);
+$('#bstart').onclick=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+ if(T.running){T.left=Math.max(0,(T.end-Date.now())/1000);T.running=false;wake(false)}else{if(T.mode==='focus'&&!sub(T.subj)&&S.subjects.length)T.subj=S.subjects[0].id;T.end=Date.now()+T.left*1000;T.running=true;wake(true)}saveT2();drawT();renderTsubs()};
+$('#bskip').onclick=()=>{if(T.running)T.left=Math.max(0,(T.end-Date.now())/1000);const r=T.running;phaseDone(false);if(r&&S.settings.auto){T.end=Date.now()+T.left*1000;T.running=true;saveT2();drawT()}else wake(false)};
+$('#bstop').onclick=()=>{if(T.running)T.left=Math.max(0,(T.end-Date.now())/1000);const m=(T.len-T.left)/60;if(T.mode==='focus'&&m>=1){logSession(T.subj,m);toast('Guardados '+Math.round(m)+' min de '+sname(T.subj))}setMode('focus');wake(false);render();drawT()};
+const num=(el,k,min,max)=>{el.value=S.settings[k];el.onchange=()=>{const v=Math.min(max,Math.max(min,+el.value||S.settings[k]));el.value=v;S.settings[k]=v;save();if(!T.running&&T.left===T.len)setMode(T.mode);render();drawT()}};
+num($('#sfocus'),'focus',5,120);num($('#sbrk'),'brk',1,60);num($('#sdaily'),'dailyH',.5,16);
+function pickSubj(id){T.subj=id;saveT2();renderTsubs();drawT()}
+function renderTsubs(){$('#tsubs').innerHTML=S.subjects.length?S.subjects.map(s=>`<button class="chip" data-s="${esc(s.id)}" aria-pressed="${T.subj===s.id}"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</button>`).join(''):'<a href="#examenes" class="mut">Añade tus asignaturas en Exámenes →</a>'}
+$('#tsubs').onclick=e=>{const b=e.target.closest('[data-s]');if(b)pickSubj(b.dataset.s)};
+
+/* ---------- render ---------- */
+function opts(sel){const v=sel.value;sel.innerHTML=S.subjects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');if([...sel.options].some(o=>o.value===v))sel.value=v}
+function minsOn(d,sid){return S.sessions.filter(x=>x.d===d&&(sid===undefined||x.s===sid)).reduce((a,x)=>a+x.m,0)}
+function render(){
+ ['#manSub','#exSub','#upSub','#gSub'].forEach(s=>opts($(s)));renderTsubs();
+ const td=dkey(Date.now());$('#todayMin').textContent=fmin(minsOn(td));
+ const up=S.exams.filter(e=>{const d=daysLeft(e.date);return d>=0&&d<=60&&sub(e.subjectId)});const w={};
+ up.forEach(e=>{const d=Math.max(daysLeft(e.date),.5);w[e.subjectId]=Math.max(w[e.subjectId]||0,1/d)});
+ const tot=Object.values(w).reduce((a,b)=>a+b,0);
+ $('#plan').innerHTML=tot?Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([sid,v])=>{const goal=Math.max(5,Math.round(S.settings.dailyH*60*v/tot/5)*5),done=minsOn(td,sid);
+  return `<button class="prow" data-s="${esc(sid)}"><span><span class="dot" style="background:${esc(scol(sid))}"></span> ${esc(sname(sid))}</span><span class="num">${fmin(done)} / ${fmin(goal)}</span><span class="bar"><i style="width:${Math.min(100,100*done/goal)}%;background:${esc(scol(sid))}"></i></span></button>`}).join(''):'<p class="mut">Añade fechas de examen para que el plan reparta tus horas.</p>';
+ const nx=S.exams.filter(e=>daysLeft(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+ $('#nextEx').innerHTML=nx.length?nx.map(e=>{const d=daysLeft(e.date);return `<div class="prow"><span><span class="dot" style="background:${esc(scol(e.subjectId))}"></span> ${esc(sname(e.subjectId))}<br><span class="mut">${esc(fdate(e.date))}${e.time?' · '+esc(e.time):''}</span></span><b class="num" style="color:${d<=3?'var(--acc)':'inherit'}">${d===0?'Hoy':d===1?'Mañana':d+' días'}</b></div>`}).join(''):'<p class="mut">Sin exámenes próximos.</p>';
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});const vals=days.map(d=>minsOn(dkey(d))),mx=Math.max(60,...vals);
+ $('#week').innerHTML=days.map((d,i)=>`<div title="${fmin(vals[i])}"><span class="num" style="font-size:12px">${vals[i]?Math.round(vals[i]/6)/10+'h':''}</span><i style="height:${100*vals[i]/mx}%"></i>${'DLMXJVS'[d.getDay()]}</div>`).join('');
+ const wk=new Set(days.map(dkey)),bs={};S.sessions.filter(x=>wk.has(x.d)).forEach(x=>bs[x.s]=(bs[x.s]||0)+x.m);const wm=Math.max(1,...Object.values(bs));
+ $('#weekSub').innerHTML=Object.entries(bs).sort((a,b)=>b[1]-a[1]).map(([sid,m])=>`<div class="prow"><span><span class="dot" style="background:${esc(scol(sid))}"></span> ${esc(sname(sid))}</span><span class="num">${fmin(m)}</span><span class="bar"><i style="width:${100*m/wm}%;background:${esc(scol(sid))}"></i></span></div>`).join('')||'<p class="mut">Aún no hay sesiones esta semana. Pulsa Empezar arriba.</p>';
+ const ts=S.sessions.filter(x=>x.d===td).slice().reverse();
+ $('#sesList').innerHTML=ts.length?ts.map(x=>`<li><span class="dot" style="background:${esc(scol(x.s))}"></span><span class="g">${esc(sname(x.s))} <span class="mut">· ${new Date(x.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</span></span><span class="num">${x.m} min</span><button class="x" data-del="${esc(x.id)}">Borrar</button></li>`).join(''):'<li class="mut">Ninguna todavía.</li>';
+ renderExams();renderDocs();renderTests()}
+$('#plan').onclick=e=>{const b=e.target.closest('[data-s]');if(b){pickSubj(b.dataset.s);window.scrollTo({top:0,behavior:'smooth'})}};
+$('#sesList').onclick=e=>{const b=e.target.closest('[data-del]');if(b)snapThen(()=>S.sessions=S.sessions.filter(x=>x.id!==b.dataset.del),'Sesión borrada')};
+$('#fman').onsubmit=e=>{e.preventDefault();const m=+$('#manMin').value;if(!$('#manSub').value||!(m>0)){toast('Primero añade una asignatura');return}logSession($('#manSub').value,m);render();toast('Sesión añadida')};
+
+/* ---------- exámenes y asignaturas ---------- */
+let editEx=null;
+function renderExams(){const ex=S.exams.slice().sort((a,b)=>a.date.localeCompare(b.date));
+ $('#exList').innerHTML=ex.length?ex.map(e=>{const d=daysLeft(e.date);return `<div class="card exrow"><div class="cd ${d<0?'past':''}"><b>${d<0?'✓':d}</b><span>${d<0?'hecho':d===1?'día':'días'}</span></div><div><b><span class="dot" style="background:${esc(scol(e.subjectId))}"></span> ${esc(sname(e.subjectId))}</b><br><span class="mut">${esc(fdate(e.date))}${e.time?' · '+esc(e.time):''}</span>${e.note?`<br><span>${esc(e.note)}</span>`:''}</div><div class="acts"><button class="x" data-ed="${esc(e.id)}">Editar</button><button class="x" data-dx="${esc(e.id)}">Borrar</button></div></div>`}).join(''):'<div class="card mut">Todavía no hay exámenes. Añade el primero arriba.</div>';
+ $('#subList').innerHTML=S.subjects.length?S.subjects.map(s=>`<div class="subrow"><input type="color" value="${esc(s.color)}" data-c="${esc(s.id)}" aria-label="Color"><input class="g" value="${esc(s.name)}" data-n="${esc(s.id)}" aria-label="Nombre"><button class="x" data-ds="${esc(s.id)}">Borrar</button></div>`).join(''):'<p class="mut">Sin asignaturas. Escribe una o toca una sugerencia.</p>';
+ $('#presets').innerHTML=PRESETS.filter(p=>!S.subjects.some(s=>s.name.toLowerCase()===p.toLowerCase())).map(p=>`<button class="chip" data-p="${esc(p)}">+ ${esc(p)}</button>`).join('')}
+function addSub(name){name=name.trim();if(!name)return;S.subjects.push({id:uid(),name,color:COLORS[S.subjects.length%COLORS.length]});save();render()}
+$('#fsub').onsubmit=e=>{e.preventDefault();addSub($('#subName').value);$('#subName').value=''};
+$('#presets').onclick=e=>{const b=e.target.closest('[data-p]');if(b)addSub(b.dataset.p)};
+$('#subList').onchange=e=>{const t=e.target,s=sub(t.dataset.c||t.dataset.n);if(!s)return;if(t.dataset.c)s.color=t.value;else if(t.value.trim())s.name=t.value.trim();save();render()};
+$('#subList').onclick=e=>{const b=e.target.closest('[data-ds]');if(!b)return;const id=b.dataset.ds,n=S.docs.filter(d=>d.subjectId===id).length;
+ if(n){toast('Esta asignatura tiene '+n+' PDF: bórralos antes en Apuntes');return}
+ snapThen(()=>{S.subjects=S.subjects.filter(x=>x.id!==id);S.exams=S.exams.filter(x=>x.subjectId!==id)},'Asignatura borrada (y sus exámenes)')};
+$('#fex').onsubmit=e=>{e.preventDefault();if(!$('#exSub').value){toast('Primero añade una asignatura');return}
+ const o={subjectId:$('#exSub').value,date:$('#exDate').value,time:$('#exTime').value,note:$('#exNote').value.trim()};if(!o.date)return;
+ if(editEx){Object.assign(S.exams.find(x=>x.id===editEx)||{},o);editEx=null;$('#exFormT').textContent='Añadir examen'}else S.exams.push({id:uid(),...o});
+ $('#exDate').value=$('#exTime').value=$('#exNote').value='';save();render();toast('Examen guardado')};
+$('#exList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.dx){const id=b.dataset.dx;snapThen(()=>S.exams=S.exams.filter(x=>x.id!==id),'Examen borrado')}
+ if(b.dataset.ed){const x=S.exams.find(y=>y.id===b.dataset.ed);editEx=x.id;$('#exSub').value=x.subjectId;$('#exDate').value=x.date;$('#exTime').value=x.time||'';$('#exNote').value=x.note||'';$('#exFormT').textContent='Editar examen';$('#exFormCard').scrollIntoView({behavior:'smooth'})}};
+
+/* ---------- apuntes (PDF) ---------- */
+let docF='',pdfjsP=null;
+function pdfjs(){return pdfjsP||(pdfjsP=import('./lib/pdf.min.js').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('./lib/pdf.worker.min.js',location.href).href;return m}).catch(e=>{pdfjsP=null;throw e}))}
+async function handleFiles(files){const sid=$('#upSub').value;if(!sid){toast('Primero añade una asignatura en Exámenes');return}
+ const P=$('#upProg');const log=[];const say=(i,t)=>{log[i]=t;P.textContent=log.join('\n')};
+ for(const [i,f] of files.entries()){const tag=f.name+': ';
+  try{if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')throw new Error('no es un PDF');
+   say(i,tag+'abriendo…');const lib=await pdfjs();
+   const pages=await readPdf(lib,new Uint8Array(await f.arrayBuffer()),(p,n)=>say(i,tag+`leyendo página ${p} de ${n}…`));
+   const sents=pdfPagesToSents(pages);
+   if(sents.length<5)throw new Error(pages.length+' páginas pero casi sin texto. ¿Es un PDF escaneado?');
+   const id=uid();await idb.put('docs',{id,sents});DOCS[id]=sents;
+   S.docs.push({id,name:f.name.replace(/\.pdf$/i,''),subjectId:sid,pages:pages.length,n:sents.length,added:Date.now()});save();render();
+   say(i,tag+`listo ✓ (${pages.length} págs, ${sents.length} frases útiles)`);
+   navigator.storage?.persist?.().catch(()=>{})}
+  catch(e){say(i,tag+'no se pudo leer — '+(e.message||e))}}}
+$('#upFile').onchange=e=>{handleFiles([...e.target.files]);e.target.value=''};
+const dr=$('#drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');handleFiles([...e.dataTransfer.files])};
+function renderDocs(){const used=S.subjects.filter(s=>S.docs.some(d=>d.subjectId===s.id));if(docF&&!used.some(s=>s.id===docF))docF='';
+ $('#docFilter').innerHTML=S.docs.length?`<button class="chip" data-f="" aria-pressed="${!docF}">Todas</button>`+used.map(s=>`<button class="chip" data-f="${esc(s.id)}" aria-pressed="${docF===s.id}"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</button>`).join(''):'';
+ const ds=S.docs.filter(d=>!docF||d.subjectId===docF).sort((a,b)=>b.added-a.added);
+ $('#docList').innerHTML=ds.length?ds.map(d=>`<div class="doc"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg><div class="g"><b>${esc(d.name)}</b><br><span class="mut"><span class="dot" style="background:${esc(scol(d.subjectId))}"></span> ${esc(sname(d.subjectId))} · ${d.pages} págs · ${d.n} frases</span></div><button class="x" data-q="${esc(d.id)}" style="color:var(--acc);font-weight:600">Test</button><button class="x" data-dd="${esc(d.id)}">Borrar</button></div>`).join(''):'<p class="mut">Aún no has subido apuntes.</p>'}
+$('#docFilter').onclick=e=>{const b=e.target.closest('[data-f]');if(b){docF=b.dataset.f;renderDocs()}};
+$('#docList').onclick=e=>{const b=e.target.closest('[data-dd],[data-q]');if(!b)return;
+ if(b.dataset.dd){const d=S.docs.find(x=>x.id===b.dataset.dd);snapThen(()=>S.docs=S.docs.filter(x=>x.id!==d.id),'PDF borrado',()=>{if(!S.docs.some(x=>x.id===d.id)){idb.del('docs',d.id).catch(()=>{});delete DOCS[d.id]}})}
+ if(b.dataset.q){const d=S.docs.find(x=>x.id===b.dataset.q);location.hash='tests';$('#gSub').value=d.subjectId;renderGenDocs([d.id])}};
+
+/* ---------- tests ---------- */
+let Q=null;const KIND={mc:'Elige la opción correcta',tf:'¿Verdadero o falso?',write:'Escribe la palabra que falta',match:'Relaciona',def:'Definición'};
+const genSig=()=>$('#gSub').value+'|'+S.docs.filter(d=>d.subjectId===$('#gSub').value).map(d=>d.id).join(',');
+function renderGenDocs(only){const sid=$('#gSub').value,ds=S.docs.filter(d=>d.subjectId===sid);$('#gDocs').dataset.sid=genSig();
+ $('#gDocs').innerHTML=ds.length?ds.map(d=>`<label class="row"><input type="checkbox" value="${esc(d.id)}" ${!only||only.includes(d.id)?'checked':''}>${esc(d.name)} <span class="mut">· ${d.pages} págs</span></label>`).join(''):'<span class="mut">No hay PDF de esta asignatura. Súbelos en Apuntes.</span>';pagesVis()}
+function pagesVis(){const c=[...$('#gDocs').querySelectorAll('input:checked')];$('#gPages').hidden=c.length!==1;if(c.length===1){const d=S.docs.find(x=>x.id===c[0].value);$('#gTo').placeholder=d?.pages||'';$('#gFrom').placeholder='1'}}
+$('#gSub').onchange=()=>renderGenDocs();$('#gDocs').onchange=pagesVis;
+function renderTests(){if($('#gDocs').dataset.sid!==genSig())renderGenDocs();
+ $('#genCard').hidden=!!Q;const nf=S.fails.filter(f=>f.subjectId===$('#gSub').value).length;$('#bfails').textContent='Repasar mis fallos'+(nf?' ('+nf+')':'');$('#bfails').disabled=!nf;
+ const by={};S.quizzes.forEach(q=>{(by[q.subjectId]=by[q.subjectId]||[]).push(q.score/q.total)});
+ const sum=Object.entries(by).filter(([sid])=>sub(sid)).map(([sid,a])=>`<span class="chip" style="border:1px solid var(--line)"><span class="dot" style="background:${esc(scol(sid))}"></span>${esc(sname(sid))} <b class="pct">${Math.round(100*a.reduce((x,y)=>x+y,0)/a.length)}%</b></span>`).join('');
+ const hs=S.quizzes.slice().sort((a,b)=>b.date-a.date).slice(0,60);
+ $('#hist').innerHTML=hs.length?`<div class="chips" style="margin-bottom:10px">${sum}</div>`+hs.map(q=>{const p=Math.round(100*q.score/q.total);return `<div class="hrow"><span class="dot" style="background:${esc(scol(q.subjectId))}"></span><div class="g">${esc(sname(q.subjectId))}${q.label?' · '+esc(q.label):''}<br><span class="mut">${new Date(q.date).toLocaleDateString('es-ES',{day:'numeric',month:'short'})} · ${q.score}/${q.total}</span></div><b class="pct" style="color:${p>=50?'var(--ok)':'var(--bad)'}">${p}%</b><button class="x" data-rv="${esc(q.id)}">Revisar</button><button class="x" data-rp="${esc(q.id)}">Repetir</button></div>`}).join(''):'<p class="mut">Aquí aparecerán tus tests y la nota media por asignatura.</p>';
+ renderQuiz()}
+function startQuiz(o){Q={id:uid(),a:[],i:0,saved:false,checked:[],...o};render();$('#quizBox').scrollIntoView({behavior:'smooth'})}
+$('#fgen').onsubmit=async e=>{e.preventDefault();const st=$('#genStat');const sid=$('#gSub').value;if(!sid){st.textContent='Primero añade una asignatura en Exámenes.';return}
+ const ids=[...$('#gDocs').querySelectorAll('input:checked')].map(i=>i.value);if(!ids.length){st.textContent='Elige al menos un PDF (súbelos en Apuntes).';return}
+ st.textContent='Preparando preguntas…';$('#bgen').disabled=true;
+ try{const docs=[];for(const id of ids){const m=S.docs.find(d=>d.id===id);docs.push({id,name:m.name,sents:await docSents(id)})}
+  const one=ids.length===1;const focus=$('#gFocus').value.trim();
+  const r=makeTest(docs,{n:+$('#gN').value,level:$('#gDif').value,focus,pFrom:one?+$('#gFrom').value||0:0,pTo:one?+$('#gTo').value||0:0,stats:S.qstats});
+  if(!r.qs.length){st.textContent=r.why;return}
+  st.textContent=r.qs.length<+$('#gN').value?`Solo han salido ${r.qs.length} preguntas con este texto.`:'';
+  startQuiz({subjectId:sid,label:focus||(one?docs[0].name:''),qs:r.qs})}
+ catch(er){st.textContent='No se pudo crear el test: '+(er.message||er)}finally{$('#bgen').disabled=false}};
+$('#bfails').onclick=()=>{const sid=$('#gSub').value;const f=shuffle(S.fails.filter(x=>x.subjectId===sid)).slice(0,+$('#gN').value).map(x=>x.q);if(f.length)startQuiz({subjectId:sid,label:'repaso de fallos',qs:f,review:true})};
+function answer(a){if(Q.checked[Q.i])return;Q.a[Q.i]=a;Q.checked[Q.i]=true;const q=Q.qs[Q.i],ok=isRight(q,a);
+ const st=S.qstats[q.sk]||(S.qstats[q.sk]={s:0,f:0});st.s++;if(!ok)st.f++;else if(st.f>0)st.f-=.5;
+ const k=Object.keys(S.qstats);if(k.length>4000)for(const x of k.slice(0,500))delete S.qstats[x];
+ const fi=S.fails.findIndex(f=>f.q.key===q.key);if(!ok&&fi<0)S.fails.push({subjectId:Q.subjectId,q,at:Date.now()});if(ok&&fi>=0&&Q.review)S.fails.splice(fi,1);if(S.fails.length>300)S.fails=S.fails.slice(-300);
+ save();renderQuiz()}
+const srcHTML=q=>{const s=q.src;return `<div class="mut src">📄 ${esc(s.doc)} · pág. ${s.page}${s.h?' · '+esc(s.h):''}</div>`};
+function renderQuiz(){const B=$('#quizBox');if(!Q){B.innerHTML='';return}
+ const n=Q.qs.length;
+ if(Q.i>=n){const sc=Q.qs.filter((q,i)=>isRight(q,Q.a[i])).length;
+  if(!Q.saved&&!Q.viewOnly){Q.saved=true;S.quizzes.push({id:Q.id,subjectId:Q.subjectId,label:Q.label,date:Date.now(),score:sc,total:n});if(S.quizzes.length>300)S.quizzes=S.quizzes.slice(-300);idb.put('quiz',{id:Q.id,qs:Q.qs,a:Q.a}).catch(()=>{});save();setTimeout(render)}
+  const wrong=Q.qs.map((q,i)=>({q,i})).filter(x=>!isRight(x.q,Q.a[x.i]));
+  B.innerHTML=`<div class="card"><div class="qhead"><b>${esc(sname(Q.subjectId))}</b><span class="mut">${Q.viewOnly?'Revisión':'Resultado'}</span></div><div class="score">${sc}/${n}</div><p class="mut">${Math.round(100*sc/n)}% de aciertos</p>
+  ${wrong.length?'<h2 style="margin-top:18px">Para repasar</h2>'+wrong.map(({q,i})=>`<div style="border-top:1px solid var(--line);padding:12px 0"><p style="margin:0 0 6px;white-space:pre-wrap"><b>${i+1}.</b> ${esc(q.q)}</p>${q.type==='match'?q.pairs.map(p=>`<p style="margin:2px 0"><b>${esc(p.term)}</b>: ${esc(p.def)}</p>`).join(''):`<p style="margin:0;color:var(--ok)">Correcto: ${esc(rightText(q))}</p><div class="fb"><span class="mut">En tus apuntes:</span><blockquote>${esc(q.src.t)}</blockquote>${srcHTML(q)}</div>`}</div>`).join(''):'<p>¡Todo correcto! 🎯</p>'}
+  <div class="btns" style="margin-top:14px"><button class="pri" id="qagain">Repetir este test</button><button id="qclose">Cerrar</button></div></div>`;
+  $('#qagain').onclick=()=>startQuiz({subjectId:Q.subjectId,label:Q.label,qs:shuffle(Q.qs).map(mix)});$('#qclose').onclick=()=>{Q=null;render()};return}
+ const q=Q.qs[Q.i],done=Q.checked[Q.i],a=Q.a[Q.i],ok=done&&isRight(q,a);
+ let body='';
+ if(q.type==='mc')body=`<div class="opts">${q.opts.map((o,k)=>`<button class="opt ${done?(k===q.c?'ok':k===a?'ko':''):''}" data-k="${k}" ${done?'disabled':''}><b>${'ABCDEF'[k]}</b><span>${esc(o)}</span></button>`).join('')}</div>`;
+ if(q.type==='tf')body=`<div class="tf"><button class="opt ${done?(q.ans===true?'ok':a===true?'ko':''):''}" data-tf="1" ${done?'disabled':''}>Verdadero</button><button class="opt ${done?(q.ans===false?'ok':a===false?'ko':''):''}" data-tf="0" ${done?'disabled':''}>Falso</button></div>`;
+ if(q.type==='write')body=`<form id="wf" style="display:flex;gap:8px"><input id="wi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe tu respuesta" value="${esc(done?a:'')}" ${done?'disabled':''}><button class="pri" ${done?'disabled':''}>Comprobar</button></form>`;
+ if(q.type==='match')body=q.pairs.map((p,i)=>`<div class="mrow ${done?(a[i]===p.term?'ok':'ko'):''}"><span>${esc(p.def)}</span><select data-m="${i}" ${done?'disabled':''}><option value="">— elige —</option>${q.terms.map(t=>`<option ${done&&a[i]===t?'selected':''}>${esc(t)}</option>`).join('')}</select>${done&&a[i]!==p.term?`<span style="color:var(--ok)">→ ${esc(p.term)}</span>`:''}</div>`).join('')+(done?'':'<button class="pri" id="mchk" style="margin-top:10px">Comprobar</button>');
+ const fb=done?`<div class="fb"><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'¡Correcto!':'Incorrecto.'}</b>${!ok&&q.type!=='match'?' La respuesta es: <b>'+esc(rightText(q))+'</b>':''}${q.type!=='match'?`<br><span class="mut">En tus apuntes:</span><blockquote>${esc(q.src.t)}</blockquote>${srcHTML(q)}`:srcHTML(q)}</div>`:'';
+ B.innerHTML=`<div class="card"><div class="qhead"><b>${esc(sname(Q.subjectId))}</b><span class="mut num">${Q.i+1} / ${n}</span></div><div class="qprog"><i style="width:${100*Q.i/n}%"></i></div>
+ <div class="qkind">${KIND[q.type]}</div><p class="qtext">${esc(q.q)}</p>${body}${fb}
+ <div class="btns" style="margin-top:14px">${done?`<button class="pri" id="qnext">${Q.i+1<n?'Siguiente':'Ver resultado'}</button>`:''}<button id="qquit">Abandonar</button></div></div>`;
+ B.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+ B.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>answer(b.dataset.tf==='1'));
+ const wf=$('#wf');if(wf){wf.onsubmit=e=>{e.preventDefault();const v=$('#wi').value.trim();if(v)answer(v)};if(!done)$('#wi').focus({preventScroll:true})}
+ const mc=$('#mchk');if(mc)mc.onclick=()=>{const s=[...B.querySelectorAll('[data-m]')].map(x=>x.value);if(s.some(x=>!x)){toast('Relaciona todas las definiciones');return}answer(s)};
+ const nb=$('#qnext');if(nb){nb.onclick=()=>{Q.i++;renderQuiz();$('#quizBox').scrollIntoView({block:'start'})};nb.focus({preventScroll:true})}
+ $('#qquit').onclick=()=>{Q=null;render()}}
+const rightText=q=>q.type==='mc'?q.opts[q.c]:q.type==='tf'?(q.ans?'Verdadero':'Falso'):q.type==='write'?q.ans:'';
+const mix=q=>{if(q.type==='mc'){const idx=shuffle(q.opts.map((_,i)=>i));return{...q,opts:idx.map(i=>q.opts[i]),c:idx.indexOf(q.c)}}if(q.type==='match')return{...q,terms:shuffle(q.terms)};return q};
+document.addEventListener('keydown',e=>{if(!Q||Q.i>=Q.qs.length||$('#v-tests').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const q=Q.qs[Q.i];if(Q.checked[Q.i])return;
+ const k='1234'.indexOf(e.key);if(q.type==='mc'&&k>=0&&k<q.opts.length)answer(k);if(q.type==='tf'&&/^[vf]$/i.test(e.key))answer(e.key.toLowerCase()==='v')});
+$('#hist').onclick=async e=>{const b=e.target.closest('[data-rv],[data-rp]');if(!b)return;const id=b.dataset.rv||b.dataset.rp,m=S.quizzes.find(x=>x.id===id);
+ const d=await idb.get('quiz',id).catch(()=>null);if(!d){toast('No se encontraron las preguntas de este test');return}
+ if(b.dataset.rv){Q={id,subjectId:m.subjectId,label:m.label,qs:d.qs,a:d.a,i:d.qs.length,saved:true,viewOnly:true,checked:d.qs.map(()=>true)};render();$('#quizBox').scrollIntoView({behavior:'smooth'})}
+ else startQuiz({subjectId:m.subjectId,label:m.label,qs:shuffle(d.qs).map(mix)})};
+
+/* ---------- ajustes, copia de seguridad, instalación ---------- */
+const bind=(id,k,fn)=>{const el=$(id);el.checked=!!S.settings[k];el.onchange=async()=>{S.settings[k]=el.checked;if(fn)await fn(el);save()}};
+bind('#oSound','sound');bind('#oWake','wake',el=>{if(!el.checked)wake(false)});bind('#oAuto','auto');
+bind('#oNotif','notif',async el=>{if(el.checked){if(!('Notification' in window)){el.checked=false;S.settings.notif=false;toast('Este navegador no admite avisos');return}const p=await Notification.requestPermission();if(p!=='granted'){el.checked=false;S.settings.notif=false;toast('Permiso de avisos denegado')}}});
+async function renderSettings(){try{const e=await navigator.storage?.estimate?.();const pers=await navigator.storage?.persisted?.();$('#stor').textContent=(e?`Usando ${(e.usage/1048576).toFixed(1)} MB. `:'')+`${S.docs.length} PDF guardados. `+(pers?'Almacenamiento protegido: el navegador no lo borrará solo.':'Consejo: instala la app para que el navegador no borre tus datos.')}catch(er){}}
+$('#bexp').onclick=async()=>{const st=$('#bkStat');st.textContent='Preparando copia…';
+ try{const data={app:'plan-de-vuelo',v:1,at:new Date().toISOString(),state:S,docs:await idb.all('docs'),quiz:await idb.all('quiz')};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`plan-de-vuelo-copia-${dkey(Date.now())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  st.textContent=`Copia exportada (${(blob.size/1048576).toFixed(1)} MB). Búscala en tus Descargas.`}catch(e){st.textContent='No se pudo exportar: '+e.message}};
+$('#fimp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const st=$('#bkStat');
+ try{const d=JSON.parse(await f.text());if(d.app!=='plan-de-vuelo'||!d.state)throw new Error('no es una copia de Plan de vuelo');
+  if(!confirm('¿Sustituir los datos de este dispositivo por los de la copia del '+new Date(d.at).toLocaleDateString('es-ES')+'? Lo que tengas ahora aquí se perderá.'))return;
+  await idb.clear('docs');await idb.clear('quiz');for(const x of d.docs||[])await idb.put('docs',x);for(const x of d.quiz||[])await idb.put('quiz',x);
+  for(const k in DOCS)delete DOCS[k];S={...structuredClone(DEF),...d.state,settings:{...DEF.settings,...d.state.settings}};saveNow();render();renderSettings();st.textContent='Copia importada ✓'}
+ catch(er){st.textContent='No se pudo importar: '+er.message}};
+$('#bwipe').onclick=async()=>{if(!confirm('¿Borrar TODOS los datos de este dispositivo (asignaturas, exámenes, sesiones, PDF y tests)? No se puede deshacer. Exporta antes una copia si la quieres.'))return;
+ await idb.clear('docs').catch(()=>{});await idb.clear('quiz').catch(()=>{});localStorage.removeItem('pdv');localStorage.removeItem('pdv_timer');location.reload()};
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#binstall').hidden=false});
+$('#binstall').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$('#binstall').hidden=true};
+addEventListener('appinstalled',()=>{$('#binstall').hidden=true;navigator.storage?.persist?.()});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+route();render();drawT();
+}
+</script>
+</body>
+</html>
