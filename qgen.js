@@ -58,7 +58,7 @@ export function pagesToLines(pages) {
 const BULLET = /^([•·▪●◦■□►▶✓✔\-–—*]|\(?[a-z]\)|\d{1,2}[.)](?!\d))\s*/;
 const ABBR = /\b(p\. ?ej|etc|fig|figs|ec|ecs|aprox|aprox|pág|págs|vol|núm|dr|sr|sra|ej|cf|vs|máx|mín|max|min|approx|resp|aprox|art|cap|sec|eq)\.$/i;
 
-export function linesToSentences(pages) {
+export function linesToSentences(pages, lenient = false) {
   const sents = []; let heading = '';
   for (const pg of pages) {
     const blocks = []; let cur = null;
@@ -87,18 +87,18 @@ export function linesToSentences(pages) {
       if (buf) parts.push(buf);
       for (let s of parts) {
         s = s.trim().replace(/\s+([,.;:])/g, '$1');
-        if (good(s)) sents.push({ t: s, p: pg.p, h: b.h });
+        if (good(s, lenient)) sents.push({ t: s, p: pg.p, h: b.h });
       }
     }
   }
   return sents;
 }
-function good(s) {
-  if (s.length < 35 || s.length > 340) return false;
+function good(s, lenient) {
+  if (s.length < (lenient ? 18 : 35) || s.length > 400) return false;
   const words = s.match(WORD) || [];
-  if (words.length < 6) return false;
+  if (words.length < (lenient ? 4 : 6)) return false;
   const letters = (s.match(/[A-Za-zÀ-ÿ]/g) || []).length;
-  if (letters / s.length < 0.62) return false;
+  if (letters / s.length < (lenient ? 0.5 : 0.62)) return false;
   if (/https?:|www\.|@|©|\.{4,}|_{3,}/.test(s)) return false;
   if (words.filter(isContent).length < 2) return false;
   return true;
@@ -194,7 +194,7 @@ function caseLike(form, atStart) { return atStart ? cap(form) : form; }
 
 /* ===================== 3. Tipos de pregunta ===================== */
 
-function srcOf(s) { return { doc: s.dn, page: s.p, h: s.h, t: s.t }; }
+function srcOf(s) { return { id: s.d, doc: s.dn, page: s.p, h: s.h, t: s.t }; }
 
 function qCloze(s, terms, lvl, write) {
   const occ = occurrences(s, terms).filter(o => o.T.nw <= (write ? 3 : 4)).sort((a, b) => b.T.score - a.T.score);
@@ -326,8 +326,8 @@ export function isRight(q, a) {
 }
 
 /* ===================== 6. Leer un PDF con pdf.js ===================== */
-export async function readPdf(pdfjs, data, onp) {
-  const task = pdfjs.getDocument({ data, isEvalSupported: false }), doc = await task.promise;
+export async function readPdf(pdfjs, data, onp, opts = {}) {
+  const task = pdfjs.getDocument({ isEvalSupported: false, ...opts, data }), doc = await task.promise;
   const pages = [];
   for (let p = 1; p <= doc.numPages; p++) {
     const tc = await (await doc.getPage(p)).getTextContent();
@@ -344,4 +344,23 @@ export async function readPdf(pdfjs, data, onp) {
   try { await task.destroy(); } catch (e) { }
   return pages;
 }
-export function pdfPagesToSents(pages) { return linesToSentences(pagesToLines(pages)); }
+export function pdfPagesToSents(pages) {
+  const lines = pagesToLines(pages), strict = linesToSentences(lines);
+  if (strict.length >= Math.max(8, pages.length * 3)) return strict;
+  return linesToSentences(lines, true); // apuntes tipo diapositivas: frases más cortas
+}
+// Calidad del texto de cada página: si casi no hay texto o es "basura" (fuentes sin mapa de caracteres), hace falta OCR.
+export function pageStats(pages) {
+  return pages.map(pg => {
+    const t = pg.items.map(i => i.str).join(' ');
+    const letters = (t.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+    const vowels = (norm(t).match(/[aeiou]/g) || []).length;
+    const weird = (t.match(/[\uE000-\uF8FF\uFFFD\u0000-\u0008]/g) || []).length;
+    const garbage = letters > 40 && (vowels / letters < 0.25 || weird / Math.max(1, t.length) > 0.1);
+    return { p: pg.p, letters, garbage, needOcr: letters < 40 || garbage };
+  });
+}
+// Convierte el texto reconocido por OCR al mismo formato que da pdf.js
+export function ocrToPage(p, text) {
+  return { p, items: text.split(/\n/).map((l, i) => ({ str: l.trim(), y: -i * 14, h: 12, eol: true, gap: false })) };
+}

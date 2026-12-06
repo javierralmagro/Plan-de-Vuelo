@@ -1,0 +1,22 @@
+PLAN DE VUELO v4 — app de estudio (sin conexión, sin cuentas, sin IA)
+
+NOVEDADES v4
+ · El botón "Instalar" siempre responde: instala directamente o abre una ventana con los pasos
+   para tu móvil y una comprobación de que todos los archivos están bien subidos.
+ · Lector de PDF mejorado:
+     - PDF escaneados (fotos de hojas): se leen con OCR (reconocimiento de texto).
+       La primera vez necesita internet para descargar el motor; luego funciona sin conexión.
+     - PDF con contraseña: la app te la pide.
+     - Diapositivas con frases cortas: ahora se aprovechan.
+     - PDF con fuentes especiales: se descargan los mapas de caracteres cuando hacen falta.
+ · Se ve el número de versión junto al nombre ("v4"), para saber cuál tienes.
+
+ACTUALIZAR (tus datos se conservan):
+ 1. Descomprime el zip.
+ 2. En tu repositorio plan-de-vuelo de github.com: "Add file" → "Upload files".
+    (En el móvil, si no ves "Add file": Chrome ⋮ → "Sitio de escritorio".)
+ 3. Selecciona TODOS los archivos de la carpeta (son 17) → "Commit changes".
+ 4. Espera 2 minutos. Abre la app en Chrome, ciérrala y vuelve a abrirla.
+    Junto al nombre debe poner "v4". Si sigue poniendo otra cosa, recarga la página.
+
+INSTALAR: abre el enlace en Chrome (no desde la app de GitHub) y pulsa "Instalar".

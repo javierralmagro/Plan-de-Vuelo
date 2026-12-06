@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#121315">
 <meta name="description" content="Organiza tu estudio, guarda tus apuntes en PDF y hazte tests sacados de ellos.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Plan de vuelo">
 <title>Plan de vuelo</title>
@@ -39,21 +39,22 @@ input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--acc);flex:non
 </head>
 <body>
 <style>
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}.brand img{width:30px;height:30px;border-radius:8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}.brand .logo{width:32px;height:32px;flex:none}
 .top .acts{display:flex;gap:8px;align-items:center}.ibtn{min-height:40px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px}.ibtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs a{display:grid;justify-items:center;gap:2px;padding:9px 4px 8px;color:var(--mut);text-decoration:none;font-size:13px}.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}.tabs a.on{color:var(--acc);font-weight:600}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{display:grid;justify-items:center;gap:2px;padding:9px 2px 8px;color:var(--mut);text-decoration:none;font-size:12.5px;white-space:nowrap}.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}.tabs a.on{color:var(--acc);font-weight:600}
 @media(min-width:900px){body{padding-bottom:0}.tabs{position:sticky;top:0;bottom:auto;max-width:1040px;margin:0 auto;border:1px solid var(--line);border-radius:0 0 14px 14px}.tabs a{grid-auto-flow:column;justify-content:center;gap:8px;font-size:15px;padding:12px}}
 </style>
 <nav class="tabs" id="tabs">
 <a href="#hoy" data-v="hoy"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Hoy</a>
-<a href="#examenes" data-v="examenes"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Exámenes</a>
+<a href="#examenes" data-v="examenes"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</a>
 <a href="#apuntes" data-v="apuntes"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>Apuntes</a>
 <a href="#tests" data-v="tests"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Tests</a>
+<a href="#progreso" data-v="progreso"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progreso</a>
 </nav>
 <div class="wrap">
-<header class="top"><div class="brand"><img src="icons/icon-192.png" alt="">Plan de vuelo</div>
-<div class="acts"><button class="ibtn" id="binstall" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Instalar</button><a class="ibtn" href="#ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.2 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></header>
+<header class="top"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#121315"/><circle cx="32" cy="32" r="18.5" fill="none" stroke="#34363c" stroke-width="3.2"/><path d="M32 13.5A18.5 18.5 0 1 1 15.98 41.25" fill="none" stroke="#ff4f00" stroke-width="3.2"/><g transform="translate(32 32) rotate(45) scale(10.5)" fill="#fff"><path d="M0-1 .09-.85.1-.25.95.18.95.3.1.08.08.62.34.82.34.92 0 .84-.34.92-.34.82-.08.62-.1.08-.95.3-.95.18-.1-.25-.09-.85z"/></g></svg><span>Plan de vuelo <span class="mut" style="font-weight:400;font-size:13px">v4</span></span></div>
+<div class="acts"><button class="ibtn" id="binstall"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Instalar</button><a class="ibtn" href="#ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.2 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></header>
 
 <style>
 .hoy-top{display:grid;gap:18px;align-items:center;margin-bottom:14px}@media(min-width:760px){.hoy-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -78,11 +79,12 @@ ul.l{list-style:none;padding:0;margin:0}ul.l li{display:flex;gap:10px;align-item
   <div class="chips" id="tsubs"></div>
   <div class="btns"><button class="pri" id="bstart">Empezar</button><button id="bskip">Saltar fase</button><button id="bstop">Terminar y guardar</button></div>
   <div class="set"><label>Enfoque (min)<input type="number" id="sfocus" min="5" max="120" inputmode="numeric"></label><label>Descanso (min)<input type="number" id="sbrk" min="1" max="60" inputmode="numeric"></label></div>
-  <div><b class="num" id="todayMin">0 min</b> <span class="mut">estudiados hoy</span></div>
+  <div><b class="num" id="todayMin">0 min</b> <span class="mut">estudiados hoy</span> <a href="#progreso" class="mut" id="streakHoy" style="display:block;margin-top:2px"></a></div>
  </div>
 </div>
+<div id="hoyToca"></div>
 <div class="grid2">
- <div class="card"><h2>Plan de hoy</h2><div class="set" style="margin-bottom:6px"><label>Horas disponibles hoy<input type="number" id="sdaily" min="0.5" max="16" step="0.5" inputmode="decimal"></label></div><p class="mut" style="margin:4px 0 6px">Reparto según lo cerca que está cada examen. Toca una asignatura para empezar con ella.</p><div id="plan"></div></div>
+ <div class="card"><h2>Tiempo por asignatura</h2><div class="set" style="margin-bottom:6px"><label>Horas disponibles hoy<input type="number" id="sdaily" min="0.5" max="16" step="0.5" inputmode="decimal"></label></div><p class="mut" style="margin:4px 0 6px">Reparto según lo cerca que está cada examen. Toca una asignatura para empezar con ella.</p><div id="plan"></div></div>
  <div class="card"><h2>Próximos exámenes</h2><div id="nextEx"></div></div>
 </div>
 <div class="card" style="margin-top:14px"><h2>Últimos 7 días</h2><div class="week" id="week"></div><div id="weekSub"></div></div>
@@ -96,21 +98,22 @@ ul.l{list-style:none;padding:0;margin:0}ul.l li{display:flex;gap:10px;align-item
 .subrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.subrow:first-child{border:0}.subrow input[type=color]{width:44px;padding:2px;flex:none}.subrow .g{flex:1}
 </style>
 <section class="view" id="v-examenes" hidden>
-<h1>Exámenes</h1>
+<h1>Plan</h1>
 <div class="card" id="exFormCard"><h2 id="exFormT">Añadir examen</h2><form id="fex" class="form"><label>Asignatura<select id="exSub" required></select></label><label>Fecha<input type="date" id="exDate" required></label><label>Hora<input type="time" id="exTime"></label><label>Notas<input id="exNote" placeholder="Aula, temas que entran…"></label><button class="pri">Guardar examen</button></form></div>
 <div id="exList"></div>
+<div id="calRoot"></div>
 <div class="card"><h2>Asignaturas</h2><div id="subList"></div><form id="fsub" style="display:flex;gap:8px;margin:12px 0 10px"><input id="subName" placeholder="Nueva asignatura" maxlength="60"><button class="pri">Añadir</button></form><p class="mut" style="margin:0 0 8px">Sugerencias:</p><div class="chips" id="presets"></div></div>
 </section>
 
 <style>
 .file{position:relative;display:inline-flex;align-items:center;justify-content:center}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .drop.over{outline:2px dashed var(--acc)}
-.doc{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.doc:first-child{border:0}.doc .g{flex:1}.doc svg{width:28px;height:28px;flex:none;stroke:var(--mut);fill:none;stroke-width:1.6}
-.prog{font-size:14px;margin-top:8px;white-space:pre-line}
+.doc{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.doc:first-child{border:0}.doc .g{flex:1;min-width:150px}.doc svg{width:28px;height:28px;flex:none;stroke:var(--mut);fill:none;stroke-width:1.6}
+.prog{font-size:14px;margin-top:8px;white-space:pre-line}.urow{padding:6px 0;border-top:1px solid var(--line)}.urow:first-child{border:0}.urow .btns{gap:6px}
 </style>
 <section class="view" id="v-apuntes" hidden>
 <h1>Apuntes</h1>
-<div class="card drop" id="drop"><h2>Subir PDF</h2><p class="mut" style="margin-top:0">La app lee el texto de tus PDF y lo guarda en este dispositivo para sacar de él las preguntas. Los PDF escaneados (fotos de hojas) no tienen texto y no sirven. En el ordenador también puedes arrastrarlos aquí.</p>
+<div class="card drop" id="drop"><h2>Subir PDF</h2><p class="mut" style="margin-top:0">La app lee el texto de tus PDF y lo guarda en este dispositivo para sacar de él las preguntas. Si el PDF es escaneado (fotos de hojas), la app te ofrecerá leerlo con OCR. En el ordenador también puedes arrastrarlos aquí.</p>
 <div class="form"><label>Asignatura<select id="upSub"></select></label><span class="file"><button class="pri" type="button" tabindex="-1">Elegir PDF</button><input type="file" id="upFile" multiple accept="application/pdf,.pdf"></span></div>
 <div id="upProg" class="prog"></div></div>
 <div class="chips" id="docFilter" style="margin-bottom:12px"></div>
@@ -145,31 +148,51 @@ ul.l{list-style:none;padding:0;margin:0}ul.l li{display:flex;gap:10px;align-item
 <div class="card"><h2>Historial</h2><div id="hist"></div></div>
 </section>
 
+<section class="view" id="v-progreso" hidden></section>
+
 <section class="view" id="v-ajustes" hidden>
 <h1>Ajustes</h1>
+<div class="card" id="instCard"><h2>Instalar en este dispositivo</h2><div id="instHelp"></div><h2 style="margin-top:16px;font-size:16px">Comprobación</h2><ul class="l" id="instChk"><li class="mut">Comprobando…</li></ul></div>
 <div class="card"><h2>Copia de seguridad</h2><p class="mut" style="margin-top:0">Tus datos se guardan solo en este dispositivo. Exporta una copia para pasarlos al ordenador o al móvil, o por si cambias de dispositivo. La copia incluye asignaturas, exámenes, sesiones, el texto de tus PDF y tus tests.</p>
+<label class="row" style="margin-bottom:10px"><input type="checkbox" id="oBkPdf">Incluir los PDF originales (la copia ocupa más)</label>
 <div class="btns"><button class="pri" id="bexp">Exportar copia</button><span class="file"><button type="button" tabindex="-1">Importar copia</button><input type="file" id="fimp" accept="application/json,.json"></span></div><div class="prog" id="bkStat"></div></div>
 <div class="card"><h2>Temporizador</h2>
 <div style="display:grid;gap:10px"><label class="row"><input type="checkbox" id="oSound">Sonido al terminar cada fase</label><label class="row"><input type="checkbox" id="oWake">Mantener la pantalla encendida mientras corre</label><label class="row"><input type="checkbox" id="oNotif">Avisos (notificación al terminar una fase)</label><label class="row"><input type="checkbox" id="oAuto">Empezar la siguiente fase automáticamente</label></div></div>
 <div class="card"><h2>Almacenamiento</h2><p id="stor" class="mut" style="margin-top:0">—</p><button id="bwipe">Borrar todos los datos de este dispositivo</button></div>
-<p class="mut">Plan de vuelo funciona sin conexión y no envía tus datos a ningún sitio. Lector de PDF: pdf.js (Mozilla, licencia Apache 2.0).</p>
+<p class="mut">Plan de vuelo funciona sin conexión y no envía tus datos a ningún sitio. Lector de PDF: pdf.js (Mozilla). OCR: Tesseract y modelo de español tessdata_fast (Google). Todos con licencia Apache 2.0. Versión 4.</p>
 </section>
 </div>
 
 <style>
+#instHelp ol{margin:0;padding-left:22px;display:grid;gap:6px}#instHelp p{margin:0 0 8px}
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}.toast[hidden]{display:none}.toast button{background:transparent;color:var(--acc);border:0;font-weight:600}
 </style>
+<style>
+.imod{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.imod[hidden]{display:none}
+.imbox{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:600px){.imod{align-items:center}.imbox{border-radius:18px}}
+.imhead{display:flex;gap:14px;align-items:center;margin-bottom:14px}.imhead img{width:64px;height:64px;border-radius:15px;flex:none}
+.imbox ol{margin:0;padding-left:22px;display:grid;gap:6px}.imbox p{margin:0 0 8px}
+</style>
+<div class="imod" id="imod" hidden role="dialog" aria-modal="true" aria-labelledby="imT"><div class="imbox">
+<div class="imhead"><img src="icon-192.png" alt=""><div><h2 id="imT" style="margin:0">Instalar Plan de vuelo</h2><span class="mut">Versión 4 · funciona sin conexión</span></div></div>
+<div id="imNow"></div><div id="imSteps"></div>
+<h2 style="margin:16px 0 6px;font-size:16px">Comprobación</h2><ul class="l" id="imChk"><li class="mut">Comprobando…</li></ul>
+<div class="btns" style="margin-top:14px"><button id="imClose">Cerrar</button></div></div></div>
 <div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button id="toastU">Deshacer</button></div>
 
 <script type="module">
-import { makeTest, isRight, readPdf, pdfPagesToSents, hash, shuffle } from './qgen.js';
+import { makeTest, isRight, readPdf, pdfPagesToSents, pageStats, ocrToPage, hash, shuffle, norm } from './qgen.js';
+import { initVisor } from './visor.js';
+import { initProgreso } from './progreso.js';
+import { initCalendario } from './calendario.js';
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const COLORS=['#ff4f00','#1f6feb','#00a37a','#b54ad1','#d4a000','#e0245e','#0aa2c0','#6b7280'];
 const PRESETS=['Mecánica de vuelo','Aerodinámica','Propulsión','Estructuras aeroespaciales','Mecánica orbital','Materiales aeroespaciales','Termodinámica','Cálculo','Mecánica de fluidos','Sistemas aeroespaciales'];
-const DEF={subjects:[],exams:[],sessions:[],docs:[],quizzes:[],fails:[],qstats:{},settings:{focus:25,brk:5,dailyH:5,sound:true,wake:true,notif:false,auto:true}};
+const DEF={subjects:[],exams:[],sessions:[],docs:[],quizzes:[],fails:[],qstats:{},topics:{},cal:[],calCfg:{days:[1,2,3,4,5,6,0],rev:2},settings:{focus:25,brk:5,dailyH:5,sound:true,wake:true,notif:false,auto:true,goal:60,bkPdf:true}};
 let S=structuredClone(DEF);
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -182,7 +205,7 @@ const sname=id=>sub(id)?.name||'Sin asignatura';const scol=id=>sub(id)?.color||'
 const fmin=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+pad(Math.round(m%60))+' min':''):Math.round(m)+' min';
 
 /* ---------- almacenamiento ---------- */
-const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('plan-de-vuelo',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('docs',{keyPath:'id'});d.createObjectStore('quiz',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('plan-de-vuelo',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of ['docs','quiz','pdf'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  const tx=async(st,mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(st,mode),r=fn(t.objectStore(st));t.oncomplete=()=>res(r?.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
  return{get:(st,k)=>tx(st,'readonly',s=>s.get(k)),put:(st,v)=>tx(st,'readwrite',s=>s.put(v)),del:(st,k)=>tx(st,'readwrite',s=>s.delete(k)),all:st=>tx(st,'readonly',s=>s.getAll()),clear:st=>tx(st,'readwrite',s=>s.clear())}})();
 try{const j=localStorage.getItem('pdv');if(j){const o=JSON.parse(j);S={...structuredClone(DEF),...o,settings:{...DEF.settings,...o.settings}}}}catch(e){}
@@ -200,9 +223,10 @@ function snapThen(fn,msg,after){const prev=JSON.stringify(S);fn();save();render(
 $('#toastU').onclick=()=>{if(!undoS)return;S=JSON.parse(undoS);undoS=null;undoAfter=null;save();render();$('#toast').hidden=true};
 
 /* ---------- navegación ---------- */
-const VIEWS=['hoy','examenes','apuntes','tests','ajustes'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoy';
- VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));window.scrollTo(0,0);if(v==='ajustes')renderSettings()}
+const VIEWS=['hoy','examenes','apuntes','tests','progreso','ajustes'];
+function route(){if(location.hash==='#pdf'){if(C.visor?.isOpen())return;history.replaceState(null,'','#apuntes')}
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoy';
+ VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));window.scrollTo(0,0);if(v==='ajustes'){renderSettings();$('#instHelp').innerHTML=installSteps();checkInstall()}}
 addEventListener('hashchange',route);
 
 /* ---------- temporizador ---------- */
@@ -214,7 +238,7 @@ let ac,wl=null;
 function beep(){if(!S.settings.sound)return;try{ac=ac||new AudioContext();[0,.35,.7].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=i===1?660:880;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+d;g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.start(s);o.stop(s+.3)});navigator.vibrate?.([200,100,200])}catch(e){}}
 async function wake(on){try{if(on&&S.settings.wake&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T.running)wake(true)});
-async function notify(msg){if(!S.settings.notif||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;try{const r=await navigator.serviceWorker?.getRegistration();if(r)r.showNotification('Plan de vuelo',{body:msg,icon:'icons/icon-192.png',badge:'icons/favicon.png',tag:'pdv-timer',renotify:true});else new Notification('Plan de vuelo',{body:msg})}catch(e){}}
+async function notify(msg){if(!S.settings.notif||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;try{const r=await navigator.serviceWorker?.getRegistration();if(r)r.showNotification('Plan de vuelo',{body:msg,icon:'icon-192.png',badge:'favicon.png',tag:'pdv-timer',renotify:true});else new Notification('Plan de vuelo',{body:msg})}catch(e){}}
 function logSession(sid,m){if(m<1)return;S.sessions.push({id:uid(),s:sid,d:dkey(Date.now()),m:Math.round(m),t:Date.now()});if(S.sessions.length>5000)S.sessions=S.sessions.slice(-5000);save()}
 function setMode(m){T.mode=m;T.len=(m==='focus'?S.settings.focus:S.settings.brk)*60;T.left=T.len;T.running=false;saveT2()}
 function phaseDone(auto){const was=T.mode;if(was==='focus'){logSession(T.subj,(T.len-T.left)/60);setMode('brk')}else setMode('focus');
@@ -234,7 +258,7 @@ $('#bstop').onclick=()=>{if(T.running)T.left=Math.max(0,(T.end-Date.now())/1000)
 const num=(el,k,min,max)=>{el.value=S.settings[k];el.onchange=()=>{const v=Math.min(max,Math.max(min,+el.value||S.settings[k]));el.value=v;S.settings[k]=v;save();if(!T.running&&T.left===T.len)setMode(T.mode);render();drawT()}};
 num($('#sfocus'),'focus',5,120);num($('#sbrk'),'brk',1,60);num($('#sdaily'),'dailyH',.5,16);
 function pickSubj(id){T.subj=id;saveT2();renderTsubs();drawT()}
-function renderTsubs(){$('#tsubs').innerHTML=S.subjects.length?S.subjects.map(s=>`<button class="chip" data-s="${esc(s.id)}" aria-pressed="${T.subj===s.id}"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</button>`).join(''):'<a href="#examenes" class="mut">Añade tus asignaturas en Exámenes →</a>'}
+function renderTsubs(){$('#tsubs').innerHTML=S.subjects.length?S.subjects.map(s=>`<button class="chip" data-s="${esc(s.id)}" aria-pressed="${T.subj===s.id}"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</button>`).join(''):'<a href="#examenes" class="mut">Añade tus asignaturas en Plan →</a>'}
 $('#tsubs').onclick=e=>{const b=e.target.closest('[data-s]');if(b)pickSubj(b.dataset.s)};
 
 /* ---------- render ---------- */
@@ -251,12 +275,14 @@ function render(){
  const nx=S.exams.filter(e=>daysLeft(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
  $('#nextEx').innerHTML=nx.length?nx.map(e=>{const d=daysLeft(e.date);return `<div class="prow"><span><span class="dot" style="background:${esc(scol(e.subjectId))}"></span> ${esc(sname(e.subjectId))}<br><span class="mut">${esc(fdate(e.date))}${e.time?' · '+esc(e.time):''}</span></span><b class="num" style="color:${d<=3?'var(--acc)':'inherit'}">${d===0?'Hoy':d===1?'Mañana':d+' días'}</b></div>`}).join(''):'<p class="mut">Sin exámenes próximos.</p>';
  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});const vals=days.map(d=>minsOn(dkey(d))),mx=Math.max(60,...vals);
- $('#week').innerHTML=days.map((d,i)=>`<div title="${fmin(vals[i])}"><span class="num" style="font-size:12px">${vals[i]?Math.round(vals[i]/6)/10+'h':''}</span><i style="height:${100*vals[i]/mx}%"></i>${'DLMXJVS'[d.getDay()]}</div>`).join('');
+ $('#week').innerHTML=days.map((d,i)=>`<div title="${fmin(vals[i])}"><span class="num" style="font-size:12px">${vals[i]?Math.round(vals[i]/6)/10+'h':''}</span><i style="height:${Math.round(108*vals[i]/mx)}px"></i>${'DLMXJVS'[d.getDay()]}</div>`).join('');
  const wk=new Set(days.map(dkey)),bs={};S.sessions.filter(x=>wk.has(x.d)).forEach(x=>bs[x.s]=(bs[x.s]||0)+x.m);const wm=Math.max(1,...Object.values(bs));
  $('#weekSub').innerHTML=Object.entries(bs).sort((a,b)=>b[1]-a[1]).map(([sid,m])=>`<div class="prow"><span><span class="dot" style="background:${esc(scol(sid))}"></span> ${esc(sname(sid))}</span><span class="num">${fmin(m)}</span><span class="bar"><i style="width:${100*m/wm}%;background:${esc(scol(sid))}"></i></span></div>`).join('')||'<p class="mut">Aún no hay sesiones esta semana. Pulsa Empezar arriba.</p>';
  const ts=S.sessions.filter(x=>x.d===td).slice().reverse();
  $('#sesList').innerHTML=ts.length?ts.map(x=>`<li><span class="dot" style="background:${esc(scol(x.s))}"></span><span class="g">${esc(sname(x.s))} <span class="mut">· ${new Date(x.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</span></span><span class="num">${x.m} min</span><button class="x" data-del="${esc(x.id)}">Borrar</button></li>`).join(''):'<li class="mut">Ninguna todavía.</li>';
- renderExams();renderDocs();renderTests()}
+ renderExams();renderDocs();renderTests();
+ const sk=C.streak?.();$('#streakHoy').textContent=sk?(sk.cur?`Racha: ${sk.cur} ${sk.cur===1?'día':'días'}`+(sk.todayOk?' ✓':` · te faltan ${Math.max(0,Math.round((S.settings.goal||60)-minsOn(td)))} min`):`Objetivo diario: ${S.settings.goal||60} min`):'';
+ for(const f of HOOKS){try{f()}catch(e){console.error(e)}}}
 $('#plan').onclick=e=>{const b=e.target.closest('[data-s]');if(b){pickSubj(b.dataset.s);window.scrollTo({top:0,behavior:'smooth'})}};
 $('#sesList').onclick=e=>{const b=e.target.closest('[data-del]');if(b)snapThen(()=>S.sessions=S.sessions.filter(x=>x.id!==b.dataset.del),'Sesión borrada')};
 $('#fman').onsubmit=e=>{e.preventDefault();const m=+$('#manMin').value;if(!$('#manSub').value||!(m>0)){toast('Primero añade una asignatura');return}logSession($('#manSub').value,m);render();toast('Sesión añadida')};
@@ -264,7 +290,7 @@ $('#fman').onsubmit=e=>{e.preventDefault();const m=+$('#manMin').value;if(!$('#m
 /* ---------- exámenes y asignaturas ---------- */
 let editEx=null;
 function renderExams(){const ex=S.exams.slice().sort((a,b)=>a.date.localeCompare(b.date));
- $('#exList').innerHTML=ex.length?ex.map(e=>{const d=daysLeft(e.date);return `<div class="card exrow"><div class="cd ${d<0?'past':''}"><b>${d<0?'✓':d}</b><span>${d<0?'hecho':d===1?'día':'días'}</span></div><div><b><span class="dot" style="background:${esc(scol(e.subjectId))}"></span> ${esc(sname(e.subjectId))}</b><br><span class="mut">${esc(fdate(e.date))}${e.time?' · '+esc(e.time):''}</span>${e.note?`<br><span>${esc(e.note)}</span>`:''}</div><div class="acts"><button class="x" data-ed="${esc(e.id)}">Editar</button><button class="x" data-dx="${esc(e.id)}">Borrar</button></div></div>`}).join(''):'<div class="card mut">Todavía no hay exámenes. Añade el primero arriba.</div>';
+ $('#exList').innerHTML=ex.length?ex.map(e=>{const d=daysLeft(e.date);return `<div class="card exrow"><div class="cd ${d<0?'past':''}"><b>${d<0?'✓':d}</b><span>${d<0?'hecho':d===1?'día':'días'}</span></div><div><b><span class="dot" style="background:${esc(scol(e.subjectId))}"></span> ${esc(sname(e.subjectId))}</b><br><span class="mut">${esc(fdate(e.date))}${e.time?' · '+esc(e.time):''}</span>${e.note?`<br><span>${esc(e.note)}</span>`:''}<div data-exs="${esc(e.subjectId)}" style="margin-top:6px"></div></div><div class="acts"><button class="x" data-ed="${esc(e.id)}">Editar</button><button class="x" data-dx="${esc(e.id)}">Borrar</button></div></div>`}).join(''):'<div class="card mut">Todavía no hay exámenes. Añade el primero arriba.</div>';
  $('#subList').innerHTML=S.subjects.length?S.subjects.map(s=>`<div class="subrow"><input type="color" value="${esc(s.color)}" data-c="${esc(s.id)}" aria-label="Color"><input class="g" value="${esc(s.name)}" data-n="${esc(s.id)}" aria-label="Nombre"><button class="x" data-ds="${esc(s.id)}">Borrar</button></div>`).join(''):'<p class="mut">Sin asignaturas. Escribe una o toca una sugerencia.</p>';
  $('#presets').innerHTML=PRESETS.filter(p=>!S.subjects.some(s=>s.name.toLowerCase()===p.toLowerCase())).map(p=>`<button class="chip" data-p="${esc(p)}">+ ${esc(p)}</button>`).join('')}
 function addSub(name){name=name.trim();if(!name)return;S.subjects.push({id:uid(),name,color:COLORS[S.subjects.length%COLORS.length]});save();render()}
@@ -273,7 +299,7 @@ $('#presets').onclick=e=>{const b=e.target.closest('[data-p]');if(b)addSub(b.dat
 $('#subList').onchange=e=>{const t=e.target,s=sub(t.dataset.c||t.dataset.n);if(!s)return;if(t.dataset.c)s.color=t.value;else if(t.value.trim())s.name=t.value.trim();save();render()};
 $('#subList').onclick=e=>{const b=e.target.closest('[data-ds]');if(!b)return;const id=b.dataset.ds,n=S.docs.filter(d=>d.subjectId===id).length;
  if(n){toast('Esta asignatura tiene '+n+' PDF: bórralos antes en Apuntes');return}
- snapThen(()=>{S.subjects=S.subjects.filter(x=>x.id!==id);S.exams=S.exams.filter(x=>x.subjectId!==id)},'Asignatura borrada (y sus exámenes)')};
+ snapThen(()=>{S.subjects=S.subjects.filter(x=>x.id!==id);S.exams=S.exams.filter(x=>x.subjectId!==id);DELSUB.forEach(f=>f(id))},'Asignatura borrada (y sus exámenes)')};
 $('#fex').onsubmit=e=>{e.preventDefault();if(!$('#exSub').value){toast('Primero añade una asignatura');return}
  const o={subjectId:$('#exSub').value,date:$('#exDate').value,time:$('#exTime').value,note:$('#exNote').value.trim()};if(!o.date)return;
  if(editEx){Object.assign(S.exams.find(x=>x.id===editEx)||{},o);editEx=null;$('#exFormT').textContent='Añadir examen'}else S.exams.push({id:uid(),...o});
@@ -284,29 +310,59 @@ $('#exList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 
 /* ---------- apuntes (PDF) ---------- */
 let docF='',pdfjsP=null;
-function pdfjs(){return pdfjsP||(pdfjsP=import('./lib/pdf.min.js').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('./lib/pdf.worker.min.js',location.href).href;return m}).catch(e=>{pdfjsP=null;throw e}))}
-async function handleFiles(files){const sid=$('#upSub').value;if(!sid){toast('Primero añade una asignatura en Exámenes');return}
- const P=$('#upProg');const log=[];const say=(i,t)=>{log[i]=t;P.textContent=log.join('\n')};
- for(const [i,f] of files.entries()){const tag=f.name+': ';
+function pdfjs(){return pdfjsP||(pdfjsP=import('./pdf.min.js').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('./pdf.worker.min.js',location.href).href;return m}).catch(e=>{pdfjsP=null;throw e}))}
+const CDN='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/';
+const PDFOPT={cMapUrl:CDN+'cmaps/',cMapPacked:true,standardFontDataUrl:CDN+'standard_fonts/',wasmUrl:CDN+'wasm/',isEvalSupported:false};
+let tessP=null;
+const TESS=['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js','https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js'];
+const addScript=src=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>{sc.remove();rej()};document.head.appendChild(sc)});
+function loadTesseract(){return tessP||(tessP=(async()=>{if(window.Tesseract)return window.Tesseract;for(const u of TESS){try{await addScript(u);if(window.Tesseract)return window.Tesseract}catch(e){}}tessP=null;throw new Error('no se pudo descargar el motor de OCR. La primera vez hace falta internet.')})())}
+async function openPdfData(lib,f,onp,pwBox){for(;;){try{return await readPdf(lib,new Uint8Array(await f.arrayBuffer()),onp,{...PDFOPT,password:pwBox.pw||undefined})}
+ catch(e){if(e?.name!=='PasswordException')throw e;const pw=prompt((pwBox.pw?'Contraseña incorrecta. ':'')+'«'+f.name+'» está protegido con contraseña. Escríbela para leerlo:');if(pw===null)throw new Error('está protegido con contraseña');pwBox.pw=pw}}}
+async function ocrPages(lib,f,nums,pwBox,say,stop){
+ let cur=0,k=0;const T=await loadTesseract();say('preparando el OCR…');
+ const worker=await T.createWorker('spa',1,{langPath:new URL('.',location.href).href.replace(/\/$/,''),gzip:false,logger:m=>{if(m.status==='recognizing text'&&cur)say(`OCR página ${cur} (${k}/${nums.length}) · ${Math.round(m.progress*100)}%`)}});
+ const doc=await lib.getDocument({...PDFOPT,data:new Uint8Array(await f.arrayBuffer()),password:pwBox.pw||undefined}).promise;const out=[];
+ try{for(const n of nums){if(stop.v)break;cur=n;k++;say(`OCR página ${n} (${k}/${nums.length})…`);
+  const page=await doc.getPage(n),v1=page.getViewport({scale:1}),sc=Math.min(3,2000/Math.max(v1.width,v1.height)),vp=page.getViewport({scale:sc});
+  const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+  await page.render({canvasContext:cx,viewport:vp}).promise;const r=await worker.recognize(cv);out.push(ocrToPage(n,r.data.text||''));cv.width=cv.height=0}}
+ finally{try{await worker.terminate()}catch(e){}try{await doc.destroy()}catch(e){}}
+ return out}
+function askRow(row,html){return new Promise(res=>{const a=row.querySelector('.ua');a.innerHTML=html;a.onclick=e=>{const b=e.target.closest('[data-ch]');if(b){a.innerHTML='';res(b.dataset.ch)}}})}
+async function handleFiles(files){const sid=$('#upSub').value;if(!sid){toast('Primero añade una asignatura en Plan');return}
+ const P=$('#upProg');P.innerHTML='';
+ for(const f of files){const row=document.createElement('div');row.className='urow';row.innerHTML='<div class="ut"></div><div class="ua"></div>';P.appendChild(row);
+  const say=t=>row.querySelector('.ut').textContent=f.name+': '+t;
   try{if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')throw new Error('no es un PDF');
-   say(i,tag+'abriendo…');const lib=await pdfjs();
-   const pages=await readPdf(lib,new Uint8Array(await f.arrayBuffer()),(p,n)=>say(i,tag+`leyendo página ${p} de ${n}…`));
+   say('abriendo…');const lib=await pdfjs(),pwBox={pw:null};
+   let pages=await openPdfData(lib,f,(p,n)=>say(`leyendo página ${p} de ${n}…`),pwBox);
+   const need=pageStats(pages).filter(x=>x.needOcr).map(x=>x.p);let ocr=false;
+   if(need.length&&(need.length>=2||need.length===pages.length)){
+    const all=need.length===pages.length;
+    say(all?`parece un PDF escaneado (${pages.length} págs sin texto).`:`${need.length} de ${pages.length} páginas no tienen texto (¿escaneadas o con fórmulas como imagen?).`);
+    const ch=await askRow(row,`<p class="mut" style="margin:6px 0">Se pueden leer con <b>OCR</b> (reconocimiento de texto en la imagen). Tarda unos segundos por página y la primera vez necesita internet.</p><div class="btns"><button class="pri x" data-ch="ocr">Leer con OCR</button>${all?'':'<button class="x" data-ch="skip">Usar solo el texto que tiene</button>'}<button class="x" data-ch="no">Cancelar</button></div>`);
+    if(ch==='no')throw new Error('cancelado');
+    if(ch==='ocr'){const stop={v:false};row.querySelector('.ua').innerHTML='<button class="x" data-stop>Detener OCR</button>';row.querySelector('[data-stop]').onclick=()=>{stop.v=true};
+     const got=await ocrPages(lib,f,need,pwBox,say,stop);row.querySelector('.ua').innerHTML='';
+     for(const g of got)pages[g.p-1]=g;ocr=got.length>0}}
    const sents=pdfPagesToSents(pages);
-   if(sents.length<5)throw new Error(pages.length+' páginas pero casi sin texto. ¿Es un PDF escaneado?');
+   if(sents.length<3)throw new Error(need.length===pages.length&&!ocr?'no tiene texto que leer':'casi no tiene frases de texto (quizá sean sobre todo fórmulas o imágenes)');
    const id=uid();await idb.put('docs',{id,sents});DOCS[id]=sents;
-   S.docs.push({id,name:f.name.replace(/\.pdf$/i,''),subjectId:sid,pages:pages.length,n:sents.length,added:Date.now()});save();render();
-   say(i,tag+`listo ✓ (${pages.length} págs, ${sents.length} frases útiles)`);
+   try{await idb.put('pdf',{id,blob:f})}catch(e){}
+   S.docs.push({id,name:f.name.replace(/\.pdf$/i,''),subjectId:sid,pages:pages.length,n:sents.length,ocr,added:Date.now()});save();render();
+   say(`listo ✓ (${pages.length} págs, ${sents.length} frases útiles${ocr?', leído con OCR':''})`);
    navigator.storage?.persist?.().catch(()=>{})}
-  catch(e){say(i,tag+'no se pudo leer — '+(e.message||e))}}}
+  catch(e){say('no se pudo leer — '+(e.message||e));row.querySelector('.ua').innerHTML=''}}}
 $('#upFile').onchange=e=>{handleFiles([...e.target.files]);e.target.value=''};
 const dr=$('#drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');handleFiles([...e.dataTransfer.files])};
 function renderDocs(){const used=S.subjects.filter(s=>S.docs.some(d=>d.subjectId===s.id));if(docF&&!used.some(s=>s.id===docF))docF='';
  $('#docFilter').innerHTML=S.docs.length?`<button class="chip" data-f="" aria-pressed="${!docF}">Todas</button>`+used.map(s=>`<button class="chip" data-f="${esc(s.id)}" aria-pressed="${docF===s.id}"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</button>`).join(''):'';
  const ds=S.docs.filter(d=>!docF||d.subjectId===docF).sort((a,b)=>b.added-a.added);
- $('#docList').innerHTML=ds.length?ds.map(d=>`<div class="doc"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg><div class="g"><b>${esc(d.name)}</b><br><span class="mut"><span class="dot" style="background:${esc(scol(d.subjectId))}"></span> ${esc(sname(d.subjectId))} · ${d.pages} págs · ${d.n} frases</span></div><button class="x" data-q="${esc(d.id)}" style="color:var(--acc);font-weight:600">Test</button><button class="x" data-dd="${esc(d.id)}">Borrar</button></div>`).join(''):'<p class="mut">Aún no has subido apuntes.</p>'}
+ $('#docList').innerHTML=ds.length?ds.map(d=>`<div class="doc"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg><div class="g"><b>${esc(d.name)}</b><br><span class="mut"><span class="dot" style="background:${esc(scol(d.subjectId))}"></span> ${esc(sname(d.subjectId))} · ${d.pages} págs · ${d.n} frases${d.ocr?' · OCR':''}</span></div><button class="x" data-pdf="${esc(d.id)}" data-pg="1">Ver</button><button class="x" data-q="${esc(d.id)}" style="color:var(--acc);font-weight:600">Test</button><button class="x" data-dd="${esc(d.id)}">Borrar</button></div>`).join(''):'<p class="mut">Aún no has subido apuntes.</p>'}
 $('#docFilter').onclick=e=>{const b=e.target.closest('[data-f]');if(b){docF=b.dataset.f;renderDocs()}};
 $('#docList').onclick=e=>{const b=e.target.closest('[data-dd],[data-q]');if(!b)return;
- if(b.dataset.dd){const d=S.docs.find(x=>x.id===b.dataset.dd);snapThen(()=>S.docs=S.docs.filter(x=>x.id!==d.id),'PDF borrado',()=>{if(!S.docs.some(x=>x.id===d.id)){idb.del('docs',d.id).catch(()=>{});delete DOCS[d.id]}})}
+ if(b.dataset.dd){const d=S.docs.find(x=>x.id===b.dataset.dd);snapThen(()=>S.docs=S.docs.filter(x=>x.id!==d.id),'PDF borrado',()=>{if(!S.docs.some(x=>x.id===d.id)){idb.del('docs',d.id).catch(()=>{});idb.del('pdf',d.id).catch(()=>{});delete DOCS[d.id]}})}
  if(b.dataset.q){const d=S.docs.find(x=>x.id===b.dataset.q);location.hash='tests';$('#gSub').value=d.subjectId;renderGenDocs([d.id])}};
 
 /* ---------- tests ---------- */
@@ -340,7 +396,7 @@ function answer(a){if(Q.checked[Q.i])return;Q.a[Q.i]=a;Q.checked[Q.i]=true;const
  const k=Object.keys(S.qstats);if(k.length>4000)for(const x of k.slice(0,500))delete S.qstats[x];
  const fi=S.fails.findIndex(f=>f.q.key===q.key);if(!ok&&fi<0)S.fails.push({subjectId:Q.subjectId,q,at:Date.now()});if(ok&&fi>=0&&Q.review)S.fails.splice(fi,1);if(S.fails.length>300)S.fails=S.fails.slice(-300);
  save();renderQuiz()}
-const srcHTML=q=>{const s=q.src;return `<div class="mut src">📄 ${esc(s.doc)} · pág. ${s.page}${s.h?' · '+esc(s.h):''}</div>`};
+const srcHTML=q=>{const s=q.src,id=s.id&&S.docs.some(d=>d.id===s.id)?s.id:S.docs.find(d=>d.name===s.doc)?.id;return `<div class="mut src" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>📄 ${esc(s.doc)} · pág. ${s.page}${s.h?' · '+esc(s.h):''}</span>${id?`<button class="x" data-pdf="${esc(id)}" data-pg="${s.page}" data-t="${esc(s.t)}">Ver en el PDF</button>`:''}</div>`};
 function renderQuiz(){const B=$('#quizBox');if(!Q){B.innerHTML='';return}
  const n=Q.qs.length;
  if(Q.i>=n){const sc=Q.qs.filter((q,i)=>isRight(q,Q.a[i])).length;
@@ -377,26 +433,63 @@ $('#hist').onclick=async e=>{const b=e.target.closest('[data-rv],[data-rp]');if(
 
 /* ---------- ajustes, copia de seguridad, instalación ---------- */
 const bind=(id,k,fn)=>{const el=$(id);el.checked=!!S.settings[k];el.onchange=async()=>{S.settings[k]=el.checked;if(fn)await fn(el);save()}};
-bind('#oSound','sound');bind('#oWake','wake',el=>{if(!el.checked)wake(false)});bind('#oAuto','auto');
+bind('#oSound','sound');bind('#oBkPdf','bkPdf');bind('#oWake','wake',el=>{if(!el.checked)wake(false)});bind('#oAuto','auto');
 bind('#oNotif','notif',async el=>{if(el.checked){if(!('Notification' in window)){el.checked=false;S.settings.notif=false;toast('Este navegador no admite avisos');return}const p=await Notification.requestPermission();if(p!=='granted'){el.checked=false;S.settings.notif=false;toast('Permiso de avisos denegado')}}});
 async function renderSettings(){try{const e=await navigator.storage?.estimate?.();const pers=await navigator.storage?.persisted?.();$('#stor').textContent=(e?`Usando ${(e.usage/1048576).toFixed(1)} MB. `:'')+`${S.docs.length} PDF guardados. `+(pers?'Almacenamiento protegido: el navegador no lo borrará solo.':'Consejo: instala la app para que el navegador no borre tus datos.')}catch(er){}}
 $('#bexp').onclick=async()=>{const st=$('#bkStat');st.textContent='Preparando copia…';
- try{const data={app:'plan-de-vuelo',v:1,at:new Date().toISOString(),state:S,docs:await idb.all('docs'),quiz:await idb.all('quiz')};
+ try{const pdf=[];if(S.settings.bkPdf)for(const r of await idb.all('pdf'))pdf.push({id:r.id,data:await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(r.blob)})});
+  const data={app:'plan-de-vuelo',v:2,at:new Date().toISOString(),state:S,docs:await idb.all('docs'),quiz:await idb.all('quiz'),pdf};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`plan-de-vuelo-copia-${dkey(Date.now())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   st.textContent=`Copia exportada (${(blob.size/1048576).toFixed(1)} MB). Búscala en tus Descargas.`}catch(e){st.textContent='No se pudo exportar: '+e.message}};
 $('#fimp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const st=$('#bkStat');
  try{const d=JSON.parse(await f.text());if(d.app!=='plan-de-vuelo'||!d.state)throw new Error('no es una copia de Plan de vuelo');
   if(!confirm('¿Sustituir los datos de este dispositivo por los de la copia del '+new Date(d.at).toLocaleDateString('es-ES')+'? Lo que tengas ahora aquí se perderá.'))return;
   await idb.clear('docs');await idb.clear('quiz');for(const x of d.docs||[])await idb.put('docs',x);for(const x of d.quiz||[])await idb.put('quiz',x);
+  if(d.pdf?.length){await idb.clear('pdf');for(const x of d.pdf)await idb.put('pdf',{id:x.id,blob:await (await fetch(x.data)).blob()})}
   for(const k in DOCS)delete DOCS[k];S={...structuredClone(DEF),...d.state,settings:{...DEF.settings,...d.state.settings}};saveNow();render();renderSettings();st.textContent='Copia importada ✓'}
  catch(er){st.textContent='No se pudo importar: '+er.message}};
 $('#bwipe').onclick=async()=>{if(!confirm('¿Borrar TODOS los datos de este dispositivo (asignaturas, exámenes, sesiones, PDF y tests)? No se puede deshacer. Exporta antes una copia si la quieres.'))return;
- await idb.clear('docs').catch(()=>{});await idb.clear('quiz').catch(()=>{});localStorage.removeItem('pdv');localStorage.removeItem('pdv_timer');location.reload()};
-let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#binstall').hidden=false});
-$('#binstall').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$('#binstall').hidden=true};
-addEventListener('appinstalled',()=>{$('#binstall').hidden=true;navigator.storage?.persist?.()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ await idb.clear('docs').catch(()=>{});await idb.clear('quiz').catch(()=>{});await idb.clear('pdf').catch(()=>{});localStorage.removeItem('pdv');localStorage.removeItem('pdv_timer');location.reload()};
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
+let instEv=null;$('#binstall').hidden=standalone();
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#binstall').hidden=false});
+async function nativeInstall(){if(!instEv)return false;const ev=instEv;instEv=null;try{await ev.prompt();const r=await ev.userChoice;if(r?.outcome==='accepted'){$('#binstall').hidden=true;$('#imod').hidden=true;return true}}catch(e){}return false}
+function openInstall(){$('#imod').hidden=false;
+ $('#imNow').innerHTML=instEv?'<p>Tu navegador permite instalarla directamente:</p><button class="pri" id="imGo" style="width:100%;min-height:52px;font-size:17px">Instalar ahora</button><p class="mut" style="margin-top:12px">Si no aparece la ventana de instalación, sigue estos pasos:</p>':'';
+ $('#imSteps').innerHTML=installSteps();checkInstall('#imChk');const g=$('#imGo');if(g)g.onclick=async()=>{if(!(await nativeInstall()))toast('No se completó la instalación. Prueba con los pasos de abajo.')}}
+$('#binstall').onclick=async()=>{if(instEv&&await nativeInstall())return;openInstall()};
+$('#imClose').onclick=()=>{$('#imod').hidden=true};$('#imod').onclick=e=>{if(e.target.id==='imod')$('#imod').hidden=true};
+addEventListener('appinstalled',()=>{$('#binstall').hidden=true;$('#imod').hidden=true;toast('¡App instalada! Ya la tienes con su icono.');navigator.storage?.persist?.()});
+function installSteps(){const ua=navigator.userAgent;
+ if(standalone())return '<p>✅ Estás usando la app instalada. Nada más que hacer.</p>';
+ const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+ const inApp=/; wv\)|FBAN|FBAV|Instagram|GitHub|Line\/|Twitter|LinkedInApp|GSA\//.test(ua);
+ if(inApp)return '<p><b>Estás dentro del navegador de otra app</b> (GitHub, Gmail, Instagram…), y desde ahí no se puede instalar.</p><ol><li>Pulsa el menú <b>⋮</b> de esta pantalla.</li><li>Elige <b>"Abrir en Chrome"</b> (o "Abrir en el navegador").</li><li>Allí pulsa <b>Instalar</b> arriba, o menú ⋮ → <b>Instalar aplicación</b>.</li></ol><p class="mut">También puedes copiar el enlace y pegarlo en Chrome.</p>';
+ if(ios)return '<ol><li>Abre este enlace en <b>Safari</b>.</li><li>Pulsa el botón <b>Compartir</b> (cuadrado con flecha).</li><li>Elige <b>"Añadir a pantalla de inicio"</b> → <b>Añadir</b>.</li></ol>';
+ if(android&&/SamsungBrowser/.test(ua))return '<ol><li>Pulsa el menú <b>≡</b> (abajo a la derecha).</li><li>Elige <b>"Añadir página a"</b> → <b>"Pantalla de inicio"</b>.</li></ol><p class="mut">O ábrela en Chrome y usa ⋮ → Instalar aplicación.</p>';
+ if(android&&/Firefox/.test(ua))return '<ol><li>Pulsa el menú <b>⋮</b>.</li><li>Elige <b>"Instalar"</b> o <b>"Añadir a la pantalla de inicio"</b>.</li></ol>';
+ if(android)return '<ol><li>Pulsa el menú <b>⋮</b> de Chrome (arriba a la derecha).</li><li>Elige <b>"Instalar aplicación"</b>. Si no aparece, elige <b>"Añadir a pantalla de inicio"</b> y luego <b>Instalar</b>.</li><li>Busca el icono de <b>Plan de vuelo</b> en tu pantalla de inicio o en el cajón de apps.</li></ol><p class="mut">Si Chrome solo ofrece "crear acceso directo", mira la comprobación de abajo: algún archivo no está bien subido.</p>';
+ return '<ol><li>En <b>Chrome o Edge</b>, pulsa el icono de instalar (pantalla con flecha) a la derecha de la barra de direcciones.</li><li>O menú ⋮ → <b>"Transmitir, guardar y compartir" → "Instalar página como aplicación"</b>.</li></ol><p class="mut">En Safari (Mac): Archivo → "Añadir al Dock".</p>'}
+async function checkInstall(sel='#instChk'){const rows=[],ok=(c,t,h)=>rows.push(`<li><span>${c?'✅':'❌'}</span><span class="g">${t}${!c&&h?`<br><span class="mut">${h}</span>`:''}</span></li>`);
+ ok(location.protocol==='https:'||location.hostname==='localhost','Conexión segura (https)','Abre la app desde tu enlace https://…github.io/…');
+ let man=null;try{const r=await fetch('manifest.webmanifest',{cache:'no-store'});man=r.ok?await r.json():null}catch(e){}
+ ok(!!man,'Archivo manifest.webmanifest','Falta en GitHub: súbelo junto a index.html.');
+ const files=['icon-192.png','icon-512.png','icon-maskable-512.png','spa.traineddata','pdf.min.js','pdf.worker.min.js','qgen.js','visor.js','progreso.js','calendario.js','sw.js'];
+ const miss=[];if(navigator.onLine!==false)for(const f of files){try{const r=await fetch(f);if(!r.ok)miss.push(f)}catch(e){miss.push(f)}}
+ ok(!miss.length,'Iconos y archivos de la app',miss.length?'Faltan en GitHub: '+miss.join(', ')+'. Súbelos en la misma carpeta que index.html.':'');
+ let sw=false;try{sw=!!(await navigator.serviceWorker?.getRegistration())?.active}catch(e){}
+ ok(sw,'Modo sin conexión activado','Recarga la página una vez. Si sigue igual, revisa que sw.js esté subido.');
+ $(sel).innerHTML=rows.join('')}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if(!Q&&!$('#pv')?.checkVisibility?.())location.reload();else toast('Nueva versión instalada: se verá al volver a abrir la app')})}
 
+/* ---------- módulos: visor, progreso, calendario ---------- */
+const HOOKS=[],DELSUB=[];
+const C={get S(){return S},$,esc,uid,dkey,pday,today0,daysLeft,fdate,sub,sname,scol,fmin,minsOn,idb,pdfjs,norm,docSents,save,render,toast,snapThen,
+ pdfOpt:PDFOPT,onRender:f=>HOOKS.push(f),onDeleteSubject:f=>DELSUB.push(f),go:v=>{location.hash=v},
+ goTests:sid=>{location.hash='tests';setTimeout(()=>{$('#gSub').value=sid;renderGenDocs();$('#genCard').scrollIntoView({behavior:'smooth'})},30)},
+ startWith:sid=>{pickSubj(sid);if(location.hash!=='#hoy')location.hash='hoy';setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),30)}};
+C.visor=initVisor(C);initProgreso(C);initCalendario(C);
 route();render();drawT();
 }
 </script>
