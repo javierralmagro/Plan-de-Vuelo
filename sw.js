@@ -1,7 +1,7 @@
 // Service worker: guarda la app para que funcione sin conexión.
 // Si cambias algún archivo de la app, sube también este con un número de versión nuevo.
-const VERSION = 'pdv-v4';
-const CORE = ['./', './index.html', './qgen.js', './spa.traineddata', './visor.js', './progreso.js', './calendario.js', './manifest.webmanifest', './pdf.min.js', './pdf.worker.min.js',
+const VERSION = 'pdv-v5';
+const CORE = ['./', './index.html', './qgen.js', './spa.traineddata', './visor.js', './progreso.js', './calendario.js', './notas.js', './tiempo.js', './sync.js', './manifest.webmanifest', './pdf.min.js', './pdf.worker.min.js',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

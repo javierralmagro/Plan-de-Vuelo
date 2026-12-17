@@ -1,22 +1,29 @@
-PLAN DE VUELO v4 — app de estudio (sin conexión, sin cuentas, sin IA)
+PLAN DE VUELO v5 — app de estudio (sin conexión, sin IA)
 
-NOVEDADES v4
- · El botón "Instalar" siempre responde: instala directamente o abre una ventana con los pasos
-   para tu móvil y una comprobación de que todos los archivos están bien subidos.
- · Lector de PDF mejorado:
-     - PDF escaneados (fotos de hojas): se leen con OCR (reconocimiento de texto).
-       La primera vez necesita internet para descargar el motor; luego funciona sin conexión.
-     - PDF con contraseña: la app te la pide.
-     - Diapositivas con frases cortas: ahora se aprovechan.
-     - PDF con fuentes especiales: se descargan los mapas de caracteres cuando hacen falta.
- · Se ve el número de versión junto al nombre ("v4"), para saber cuál tienes.
+NOVEDADES v5
+ · NOTAS (pestaña Plan): al crear un examen indica el tipo (parcial, final…) y su peso en la nota (%).
+   Cuando lo hagas, pulsa "Nota" y apúntala. La app calcula tu nota ponderada y cuánto necesitas
+   sacar en lo que queda para aprobar. En "Hoy" te recuerda los exámenes hechos sin nota.
+ · TIEMPO POR ASIGNATURA (pestaña Hoy):
+     - "Según exámenes": reparte tus horas de hoy según lo cerca que está cada examen.
+     - "Objetivos semanales": fija las horas por semana de cada asignatura (o repártelas
+       automáticamente) y la app te dice cuánto te toca hoy para llegar el domingo.
+     - "Sesiones": consulta cualquier día, corrige minutos o asignatura, borra o añade sesiones.
+ · SINCRONIZAR ENTRE DISPOSITIVOS (Ajustes): tus datos y PDF iguales en el móvil y el ordenador,
+   guardados en un repositorio PRIVADO de tu GitHub. Si cambias cosas en los dos, se juntan.
+   También puedes "Compartir copia" (WhatsApp, correo, Drive…) e importarla en el otro dispositivo.
 
 ACTUALIZAR (tus datos se conservan):
  1. Descomprime el zip.
  2. En tu repositorio plan-de-vuelo de github.com: "Add file" → "Upload files".
-    (En el móvil, si no ves "Add file": Chrome ⋮ → "Sitio de escritorio".)
- 3. Selecciona TODOS los archivos de la carpeta (son 17) → "Commit changes".
- 4. Espera 2 minutos. Abre la app en Chrome, ciérrala y vuelve a abrirla.
-    Junto al nombre debe poner "v4". Si sigue poniendo otra cosa, recarga la página.
+ 3. Selecciona TODOS los archivos de la carpeta (son 20) → "Commit changes".
+ 4. Espera 2 minutos, abre la app, ciérrala y vuelve a abrirla. Junto al nombre debe poner "v5".
 
-INSTALAR: abre el enlace en Chrome (no desde la app de GitHub) y pulsa "Instalar".
+PREPARAR LA SINCRONIZACIÓN (una vez; los pasos también están en Ajustes):
+ 1. github.com → "+" → New repository → nombre: plan-de-vuelo-datos → marca PRIVATE → Create.
+ 2. Tu foto → Settings → Developer settings → Personal access tokens → Fine-grained tokens
+    → Generate new token. Repository access: "Only select repositories" → plan-de-vuelo-datos.
+    Permissions → Repository permissions → Contents: "Read and write". Generate y copia el token.
+ 3. En la app: Ajustes → Sincronizar → repositorio "tu-usuario/plan-de-vuelo-datos" + el token → Conectar.
+    Empieza por el dispositivo que tiene tus datos y luego conecta el otro con el mismo token.
+ El token es como una contraseña: no lo compartas ni lo pegues en ningún chat.

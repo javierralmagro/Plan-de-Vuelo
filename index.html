@@ -53,7 +53,7 @@ input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--acc);flex:non
 <a href="#progreso" data-v="progreso"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progreso</a>
 </nav>
 <div class="wrap">
-<header class="top"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#121315"/><circle cx="32" cy="32" r="18.5" fill="none" stroke="#34363c" stroke-width="3.2"/><path d="M32 13.5A18.5 18.5 0 1 1 15.98 41.25" fill="none" stroke="#ff4f00" stroke-width="3.2"/><g transform="translate(32 32) rotate(45) scale(10.5)" fill="#fff"><path d="M0-1 .09-.85.1-.25.95.18.95.3.1.08.08.62.34.82.34.92 0 .84-.34.92-.34.82-.08.62-.1.08-.95.3-.95.18-.1-.25-.09-.85z"/></g></svg><span>Plan de vuelo <span class="mut" style="font-weight:400;font-size:13px">v4</span></span></div>
+<header class="top"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#121315"/><circle cx="32" cy="32" r="18.5" fill="none" stroke="#34363c" stroke-width="3.2"/><path d="M32 13.5A18.5 18.5 0 1 1 15.98 41.25" fill="none" stroke="#ff4f00" stroke-width="3.2"/><g transform="translate(32 32) rotate(45) scale(10.5)" fill="#fff"><path d="M0-1 .09-.85.1-.25.95.18.95.3.1.08.08.62.34.82.34.92 0 .84-.34.92-.34.82-.08.62-.1.08-.95.3-.95.18-.1-.25-.09-.85z"/></g></svg><span>Plan de vuelo <span class="mut" style="font-weight:400;font-size:13px">v5</span></span></div>
 <div class="acts"><button class="ibtn" id="binstall"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Instalar</button><a class="ibtn" href="#ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.2 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></header>
 
 <style>
@@ -82,25 +82,27 @@ ul.l{list-style:none;padding:0;margin:0}ul.l li{display:flex;gap:10px;align-item
   <div><b class="num" id="todayMin">0 min</b> <span class="mut">estudiados hoy</span> <a href="#progreso" class="mut" id="streakHoy" style="display:block;margin-top:2px"></a></div>
  </div>
 </div>
+<div id="hoyNotas"></div>
 <div id="hoyToca"></div>
 <div class="grid2">
- <div class="card"><h2>Tiempo por asignatura</h2><div class="set" style="margin-bottom:6px"><label>Horas disponibles hoy<input type="number" id="sdaily" min="0.5" max="16" step="0.5" inputmode="decimal"></label></div><p class="mut" style="margin:4px 0 6px">Reparto según lo cerca que está cada examen. Toca una asignatura para empezar con ella.</p><div id="plan"></div></div>
+ <div class="card" id="tiempoCard"></div>
  <div class="card"><h2>Próximos exámenes</h2><div id="nextEx"></div></div>
 </div>
 <div class="card" style="margin-top:14px"><h2>Últimos 7 días</h2><div class="week" id="week"></div><div id="weekSub"></div></div>
-<div class="card"><h2>Sesiones de hoy</h2><form id="fman" class="form" style="margin-bottom:10px"><label>Asignatura<select id="manSub"></select></label><label>Minutos<input type="number" id="manMin" min="1" max="600" value="30" inputmode="numeric"></label><button>Añadir a mano</button></form><ul class="l" id="sesList"></ul></div>
+<div class="card" id="sesCard"></div>
 </section>
 
 <style>
 .exrow{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:14px;align-items:center}.cd{text-align:center;border-radius:12px;padding:8px 4px;background:var(--acc2)}.cd b{display:block;font:500 34px/1 "Geist Mono",ui-monospace,monospace}.cd span{font-size:13px;color:var(--mut)}
-.cd.past{background:var(--bg)}.exrow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.cd.past{background:var(--bg)}h2.sect{font-size:15px;color:var(--mut);font-weight:600;margin:18px 2px 8px}.exrow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
 @media(max-width:480px){.exrow{grid-template-columns:72px minmax(0,1fr)}.exrow .acts{grid-column:1/-1;justify-content:start}}
 .subrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.subrow:first-child{border:0}.subrow input[type=color]{width:44px;padding:2px;flex:none}.subrow .g{flex:1}
 </style>
 <section class="view" id="v-examenes" hidden>
 <h1>Plan</h1>
-<div class="card" id="exFormCard"><h2 id="exFormT">Añadir examen</h2><form id="fex" class="form"><label>Asignatura<select id="exSub" required></select></label><label>Fecha<input type="date" id="exDate" required></label><label>Hora<input type="time" id="exTime"></label><label>Notas<input id="exNote" placeholder="Aula, temas que entran…"></label><button class="pri">Guardar examen</button></form></div>
+<div class="card" id="exFormCard"><h2 id="exFormT">Añadir examen</h2><form id="fex" class="form"><label>Asignatura<select id="exSub" required></select></label><label>Fecha<input type="date" id="exDate" required></label><label>Hora<input type="time" id="exTime"></label><label>Tipo<select id="exKind"><option>Parcial</option><option>Final</option><option>Ordinaria</option><option>Extraordinaria</option><option>Práctica</option><option>Otro</option></select></label><label>Peso en la nota (%)<input id="exW" inputmode="decimal" placeholder="opcional, p. ej. 40"></label><label>Notas<input id="exNote" placeholder="Aula, temas que entran…"></label><button class="pri">Guardar examen</button></form></div>
 <div id="exList"></div>
+<div id="gradesRoot"></div>
 <div id="calRoot"></div>
 <div class="card"><h2>Asignaturas</h2><div id="subList"></div><form id="fsub" style="display:flex;gap:8px;margin:12px 0 10px"><input id="subName" placeholder="Nueva asignatura" maxlength="60"><button class="pri">Añadir</button></form><p class="mut" style="margin:0 0 8px">Sugerencias:</p><div class="chips" id="presets"></div></div>
 </section>
@@ -153,13 +155,14 @@ ul.l{list-style:none;padding:0;margin:0}ul.l li{display:flex;gap:10px;align-item
 <section class="view" id="v-ajustes" hidden>
 <h1>Ajustes</h1>
 <div class="card" id="instCard"><h2>Instalar en este dispositivo</h2><div id="instHelp"></div><h2 style="margin-top:16px;font-size:16px">Comprobación</h2><ul class="l" id="instChk"><li class="mut">Comprobando…</li></ul></div>
-<div class="card"><h2>Copia de seguridad</h2><p class="mut" style="margin-top:0">Tus datos se guardan solo en este dispositivo. Exporta una copia para pasarlos al ordenador o al móvil, o por si cambias de dispositivo. La copia incluye asignaturas, exámenes, sesiones, el texto de tus PDF y tus tests.</p>
+<div id="syncRoot"></div>
+<div class="card"><h2>Copia de seguridad</h2><p class="mut" style="margin-top:0">Si no usas la sincronización, exporta una copia para pasar tus datos al ordenador o al móvil, o por si cambias de dispositivo. Con «Compartir copia» puedes enviártela por WhatsApp, correo o Drive. La copia incluye asignaturas, exámenes, sesiones, el texto de tus PDF y tus tests.</p>
 <label class="row" style="margin-bottom:10px"><input type="checkbox" id="oBkPdf">Incluir los PDF originales (la copia ocupa más)</label>
-<div class="btns"><button class="pri" id="bexp">Exportar copia</button><span class="file"><button type="button" tabindex="-1">Importar copia</button><input type="file" id="fimp" accept="application/json,.json"></span></div><div class="prog" id="bkStat"></div></div>
+<div class="btns"><button class="pri" id="bexp">Exportar copia</button><button id="bshare" hidden>Compartir copia</button><span class="file"><button type="button" tabindex="-1">Importar copia</button><input type="file" id="fimp" accept="application/json,.json"></span></div><div class="prog" id="bkStat"></div></div>
 <div class="card"><h2>Temporizador</h2>
 <div style="display:grid;gap:10px"><label class="row"><input type="checkbox" id="oSound">Sonido al terminar cada fase</label><label class="row"><input type="checkbox" id="oWake">Mantener la pantalla encendida mientras corre</label><label class="row"><input type="checkbox" id="oNotif">Avisos (notificación al terminar una fase)</label><label class="row"><input type="checkbox" id="oAuto">Empezar la siguiente fase automáticamente</label></div></div>
 <div class="card"><h2>Almacenamiento</h2><p id="stor" class="mut" style="margin-top:0">—</p><button id="bwipe">Borrar todos los datos de este dispositivo</button></div>
-<p class="mut">Plan de vuelo funciona sin conexión y no envía tus datos a ningún sitio. Lector de PDF: pdf.js (Mozilla). OCR: Tesseract y modelo de español tessdata_fast (Google). Todos con licencia Apache 2.0. Versión 4.</p>
+<p class="mut">Plan de vuelo funciona sin conexión. Tus datos solo salen de este dispositivo si activas la sincronización, y entonces van únicamente a tu repositorio privado de GitHub. Lector de PDF: pdf.js (Mozilla). OCR: Tesseract y modelo de español tessdata_fast (Google). Todos con licencia Apache 2.0. Versión 5.</p>
 </section>
 </div>
 
@@ -175,7 +178,7 @@ ul.l{list-style:none;padding:0;margin:0}ul.l li{display:flex;gap:10px;align-item
 .imbox ol{margin:0;padding-left:22px;display:grid;gap:6px}.imbox p{margin:0 0 8px}
 </style>
 <div class="imod" id="imod" hidden role="dialog" aria-modal="true" aria-labelledby="imT"><div class="imbox">
-<div class="imhead"><img src="icon-192.png" alt=""><div><h2 id="imT" style="margin:0">Instalar Plan de vuelo</h2><span class="mut">Versión 4 · funciona sin conexión</span></div></div>
+<div class="imhead"><img src="icon-192.png" alt=""><div><h2 id="imT" style="margin:0">Instalar Plan de vuelo</h2><span class="mut">Versión 5 · funciona sin conexión</span></div></div>
 <div id="imNow"></div><div id="imSteps"></div>
 <h2 style="margin:16px 0 6px;font-size:16px">Comprobación</h2><ul class="l" id="imChk"><li class="mut">Comprobando…</li></ul>
 <div class="btns" style="margin-top:14px"><button id="imClose">Cerrar</button></div></div></div>
@@ -186,6 +189,9 @@ import { makeTest, isRight, readPdf, pdfPagesToSents, pageStats, ocrToPage, hash
 import { initVisor } from './visor.js';
 import { initProgreso } from './progreso.js';
 import { initCalendario } from './calendario.js';
+import { initNotas } from './notas.js';
+import { initTiempo } from './tiempo.js';
+import { initSync } from './sync.js';
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -205,11 +211,11 @@ const sname=id=>sub(id)?.name||'Sin asignatura';const scol=id=>sub(id)?.color||'
 const fmin=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+pad(Math.round(m%60))+' min':''):Math.round(m)+' min';
 
 /* ---------- almacenamiento ---------- */
-const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('plan-de-vuelo',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of ['docs','quiz','pdf'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('plan-de-vuelo',3);r.onupgradeneeded=()=>{const d=r.result;for(const n of ['docs','quiz','pdf','meta'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  const tx=async(st,mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(st,mode),r=fn(t.objectStore(st));t.oncomplete=()=>res(r?.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
  return{get:(st,k)=>tx(st,'readonly',s=>s.get(k)),put:(st,v)=>tx(st,'readwrite',s=>s.put(v)),del:(st,k)=>tx(st,'readwrite',s=>s.delete(k)),all:st=>tx(st,'readonly',s=>s.getAll()),clear:st=>tx(st,'readwrite',s=>s.clear())}})();
 try{const j=localStorage.getItem('pdv');if(j){const o=JSON.parse(j);S={...structuredClone(DEF),...o,settings:{...DEF.settings,...o.settings}}}}catch(e){}
-let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
+let saveT;const SAVEHOOKS=[];function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300);for(const f of SAVEHOOKS){try{f()}catch(e){}}}
 function saveNow(){try{localStorage.setItem('pdv',JSON.stringify(S))}catch(e){toast('No se pudo guardar: almacenamiento lleno')}}
 addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 const DOCS={};async function docSents(id){return DOCS[id]||(DOCS[id]=(await idb.get('docs',id))?.sents||[])}
@@ -256,7 +262,7 @@ $('#bstart').onclick=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}
 $('#bskip').onclick=()=>{if(T.running)T.left=Math.max(0,(T.end-Date.now())/1000);const r=T.running;phaseDone(false);if(r&&S.settings.auto){T.end=Date.now()+T.left*1000;T.running=true;saveT2();drawT()}else wake(false)};
 $('#bstop').onclick=()=>{if(T.running)T.left=Math.max(0,(T.end-Date.now())/1000);const m=(T.len-T.left)/60;if(T.mode==='focus'&&m>=1){logSession(T.subj,m);toast('Guardados '+Math.round(m)+' min de '+sname(T.subj))}setMode('focus');wake(false);render();drawT()};
 const num=(el,k,min,max)=>{el.value=S.settings[k];el.onchange=()=>{const v=Math.min(max,Math.max(min,+el.value||S.settings[k]));el.value=v;S.settings[k]=v;save();if(!T.running&&T.left===T.len)setMode(T.mode);render();drawT()}};
-num($('#sfocus'),'focus',5,120);num($('#sbrk'),'brk',1,60);num($('#sdaily'),'dailyH',.5,16);
+num($('#sfocus'),'focus',5,120);num($('#sbrk'),'brk',1,60);
 function pickSubj(id){T.subj=id;saveT2();renderTsubs();drawT()}
 function renderTsubs(){$('#tsubs').innerHTML=S.subjects.length?S.subjects.map(s=>`<button class="chip" data-s="${esc(s.id)}" aria-pressed="${T.subj===s.id}"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</button>`).join(''):'<a href="#examenes" class="mut">Añade tus asignaturas en Plan →</a>'}
 $('#tsubs').onclick=e=>{const b=e.target.closest('[data-s]');if(b)pickSubj(b.dataset.s)};
@@ -265,32 +271,26 @@ $('#tsubs').onclick=e=>{const b=e.target.closest('[data-s]');if(b)pickSubj(b.dat
 function opts(sel){const v=sel.value;sel.innerHTML=S.subjects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');if([...sel.options].some(o=>o.value===v))sel.value=v}
 function minsOn(d,sid){return S.sessions.filter(x=>x.d===d&&(sid===undefined||x.s===sid)).reduce((a,x)=>a+x.m,0)}
 function render(){
- ['#manSub','#exSub','#upSub','#gSub'].forEach(s=>opts($(s)));renderTsubs();
+ ['#exSub','#upSub','#gSub'].forEach(s=>opts($(s)));renderTsubs();
  const td=dkey(Date.now());$('#todayMin').textContent=fmin(minsOn(td));
- const up=S.exams.filter(e=>{const d=daysLeft(e.date);return d>=0&&d<=60&&sub(e.subjectId)});const w={};
- up.forEach(e=>{const d=Math.max(daysLeft(e.date),.5);w[e.subjectId]=Math.max(w[e.subjectId]||0,1/d)});
- const tot=Object.values(w).reduce((a,b)=>a+b,0);
- $('#plan').innerHTML=tot?Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([sid,v])=>{const goal=Math.max(5,Math.round(S.settings.dailyH*60*v/tot/5)*5),done=minsOn(td,sid);
-  return `<button class="prow" data-s="${esc(sid)}"><span><span class="dot" style="background:${esc(scol(sid))}"></span> ${esc(sname(sid))}</span><span class="num">${fmin(done)} / ${fmin(goal)}</span><span class="bar"><i style="width:${Math.min(100,100*done/goal)}%;background:${esc(scol(sid))}"></i></span></button>`}).join(''):'<p class="mut">Añade fechas de examen para que el plan reparta tus horas.</p>';
  const nx=S.exams.filter(e=>daysLeft(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
  $('#nextEx').innerHTML=nx.length?nx.map(e=>{const d=daysLeft(e.date);return `<div class="prow"><span><span class="dot" style="background:${esc(scol(e.subjectId))}"></span> ${esc(sname(e.subjectId))}<br><span class="mut">${esc(fdate(e.date))}${e.time?' · '+esc(e.time):''}</span></span><b class="num" style="color:${d<=3?'var(--acc)':'inherit'}">${d===0?'Hoy':d===1?'Mañana':d+' días'}</b></div>`}).join(''):'<p class="mut">Sin exámenes próximos.</p>';
  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});const vals=days.map(d=>minsOn(dkey(d))),mx=Math.max(60,...vals);
  $('#week').innerHTML=days.map((d,i)=>`<div title="${fmin(vals[i])}"><span class="num" style="font-size:12px">${vals[i]?Math.round(vals[i]/6)/10+'h':''}</span><i style="height:${Math.round(108*vals[i]/mx)}px"></i>${'DLMXJVS'[d.getDay()]}</div>`).join('');
  const wk=new Set(days.map(dkey)),bs={};S.sessions.filter(x=>wk.has(x.d)).forEach(x=>bs[x.s]=(bs[x.s]||0)+x.m);const wm=Math.max(1,...Object.values(bs));
  $('#weekSub').innerHTML=Object.entries(bs).sort((a,b)=>b[1]-a[1]).map(([sid,m])=>`<div class="prow"><span><span class="dot" style="background:${esc(scol(sid))}"></span> ${esc(sname(sid))}</span><span class="num">${fmin(m)}</span><span class="bar"><i style="width:${100*m/wm}%;background:${esc(scol(sid))}"></i></span></div>`).join('')||'<p class="mut">Aún no hay sesiones esta semana. Pulsa Empezar arriba.</p>';
- const ts=S.sessions.filter(x=>x.d===td).slice().reverse();
- $('#sesList').innerHTML=ts.length?ts.map(x=>`<li><span class="dot" style="background:${esc(scol(x.s))}"></span><span class="g">${esc(sname(x.s))} <span class="mut">· ${new Date(x.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</span></span><span class="num">${x.m} min</span><button class="x" data-del="${esc(x.id)}">Borrar</button></li>`).join(''):'<li class="mut">Ninguna todavía.</li>';
  renderExams();renderDocs();renderTests();
  const sk=C.streak?.();$('#streakHoy').textContent=sk?(sk.cur?`Racha: ${sk.cur} ${sk.cur===1?'día':'días'}`+(sk.todayOk?' ✓':` · te faltan ${Math.max(0,Math.round((S.settings.goal||60)-minsOn(td)))} min`):`Objetivo diario: ${S.settings.goal||60} min`):'';
  for(const f of HOOKS){try{f()}catch(e){console.error(e)}}}
-$('#plan').onclick=e=>{const b=e.target.closest('[data-s]');if(b){pickSubj(b.dataset.s);window.scrollTo({top:0,behavior:'smooth'})}};
-$('#sesList').onclick=e=>{const b=e.target.closest('[data-del]');if(b)snapThen(()=>S.sessions=S.sessions.filter(x=>x.id!==b.dataset.del),'Sesión borrada')};
-$('#fman').onsubmit=e=>{e.preventDefault();const m=+$('#manMin').value;if(!$('#manSub').value||!(m>0)){toast('Primero añade una asignatura');return}logSession($('#manSub').value,m);render();toast('Sesión añadida')};
 
 /* ---------- exámenes y asignaturas ---------- */
 let editEx=null;
-function renderExams(){const ex=S.exams.slice().sort((a,b)=>a.date.localeCompare(b.date));
- $('#exList').innerHTML=ex.length?ex.map(e=>{const d=daysLeft(e.date);return `<div class="card exrow"><div class="cd ${d<0?'past':''}"><b>${d<0?'✓':d}</b><span>${d<0?'hecho':d===1?'día':'días'}</span></div><div><b><span class="dot" style="background:${esc(scol(e.subjectId))}"></span> ${esc(sname(e.subjectId))}</b><br><span class="mut">${esc(fdate(e.date))}${e.time?' · '+esc(e.time):''}</span>${e.note?`<br><span>${esc(e.note)}</span>`:''}<div data-exs="${esc(e.subjectId)}" style="margin-top:6px"></div></div><div class="acts"><button class="x" data-ed="${esc(e.id)}">Editar</button><button class="x" data-dx="${esc(e.id)}">Borrar</button></div></div>`}).join(''):'<div class="card mut">Todavía no hay exámenes. Añade el primero arriba.</div>';
+function examRow(e){const d=daysLeft(e.date),past=d<0,g=e.grade!=null,ok=g&&e.grade/(e.max||10)*10>=(S.settings.pass??5),f=C.fnum;
+ const box=past?(g?`<div class="cd" style="background:${ok?'color-mix(in srgb,var(--ok) 14%,var(--card))':'color-mix(in srgb,var(--bad) 14%,var(--card))'}"><b style="font-size:28px;color:${ok?'var(--ok)':'var(--bad)'}">${f(e.grade)}</b><span>${(e.max||10)!==10?'de '+f(e.max):'nota'}</span></div>`:`<div class="cd past"><b>✓</b><span>hecho</span></div>`):`<div class="cd"><b>${d}</b><span>${d===1?'día':'días'}</span></div>`;
+ const info=[e.kind,e.weight?f(+e.weight)+'%':''].filter(Boolean).join(' · ');
+ return `<div class="card exrow">${box}<div><b><span class="dot" style="background:${esc(scol(e.subjectId))}"></span> ${esc(sname(e.subjectId))}</b><br><span class="mut">${esc(fdate(e.date))}${e.time?' · '+esc(e.time):''}${info?' · '+esc(info):''}</span>${e.note?`<br><span>${esc(e.note)}</span>`:''}${C.gradeEditing===e.id?C.gradeForm(e):''}<div data-exs="${esc(e.subjectId)}" style="margin-top:6px"></div></div><div class="acts">${d<=0?`<button class="x" data-gr="${esc(e.id)}" ${!g&&past?'style="color:var(--acc);font-weight:600"':''}>Nota</button>`:''}<button class="x" data-ed="${esc(e.id)}">Editar</button><button class="x" data-dx="${esc(e.id)}">Borrar</button></div></div>`}
+function renderExams(){const up=S.exams.filter(e=>daysLeft(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date)),done=S.exams.filter(e=>daysLeft(e.date)<0).sort((a,b)=>b.date.localeCompare(a.date));
+ $('#exList').innerHTML=(up.length||done.length)?(up.length?'<h2 class="sect">Próximos</h2>'+up.map(examRow).join(''):'')+(done.length?'<h2 class="sect">Hechos</h2>'+done.map(examRow).join(''):''):'<div class="card mut">Todavía no hay exámenes. Añade el primero arriba.</div>';
  $('#subList').innerHTML=S.subjects.length?S.subjects.map(s=>`<div class="subrow"><input type="color" value="${esc(s.color)}" data-c="${esc(s.id)}" aria-label="Color"><input class="g" value="${esc(s.name)}" data-n="${esc(s.id)}" aria-label="Nombre"><button class="x" data-ds="${esc(s.id)}">Borrar</button></div>`).join(''):'<p class="mut">Sin asignaturas. Escribe una o toca una sugerencia.</p>';
  $('#presets').innerHTML=PRESETS.filter(p=>!S.subjects.some(s=>s.name.toLowerCase()===p.toLowerCase())).map(p=>`<button class="chip" data-p="${esc(p)}">+ ${esc(p)}</button>`).join('')}
 function addSub(name){name=name.trim();if(!name)return;S.subjects.push({id:uid(),name,color:COLORS[S.subjects.length%COLORS.length]});save();render()}
@@ -301,12 +301,14 @@ $('#subList').onclick=e=>{const b=e.target.closest('[data-ds]');if(!b)return;con
  if(n){toast('Esta asignatura tiene '+n+' PDF: bórralos antes en Apuntes');return}
  snapThen(()=>{S.subjects=S.subjects.filter(x=>x.id!==id);S.exams=S.exams.filter(x=>x.subjectId!==id);DELSUB.forEach(f=>f(id))},'Asignatura borrada (y sus exámenes)')};
 $('#fex').onsubmit=e=>{e.preventDefault();if(!$('#exSub').value){toast('Primero añade una asignatura');return}
- const o={subjectId:$('#exSub').value,date:$('#exDate').value,time:$('#exTime').value,note:$('#exNote').value.trim()};if(!o.date)return;
+ const w=C.parseNum($('#exW').value);if(w!==null&&!(w>0&&w<=100)){toast('El peso debe estar entre 1 y 100 %');return}
+ const o={subjectId:$('#exSub').value,date:$('#exDate').value,time:$('#exTime').value,note:$('#exNote').value.trim(),kind:$('#exKind').value,weight:w||0};if(!o.date)return;
  if(editEx){Object.assign(S.exams.find(x=>x.id===editEx)||{},o);editEx=null;$('#exFormT').textContent='Añadir examen'}else S.exams.push({id:uid(),...o});
- $('#exDate').value=$('#exTime').value=$('#exNote').value='';save();render();toast('Examen guardado')};
+ $('#exDate').value=$('#exTime').value=$('#exNote').value=$('#exW').value='';save();render();toast('Examen guardado')};
 $('#exList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.gr){C.gradeEditing=C.gradeEditing===b.dataset.gr?null:b.dataset.gr;renderExams();HOOKS.forEach(f=>{try{f()}catch(er){}});const i=document.querySelector(`[data-gf="${b.dataset.gr}"] input`);if(i)i.focus();return}
  if(b.dataset.dx){const id=b.dataset.dx;snapThen(()=>S.exams=S.exams.filter(x=>x.id!==id),'Examen borrado')}
- if(b.dataset.ed){const x=S.exams.find(y=>y.id===b.dataset.ed);editEx=x.id;$('#exSub').value=x.subjectId;$('#exDate').value=x.date;$('#exTime').value=x.time||'';$('#exNote').value=x.note||'';$('#exFormT').textContent='Editar examen';$('#exFormCard').scrollIntoView({behavior:'smooth'})}};
+ if(b.dataset.ed){const x=S.exams.find(y=>y.id===b.dataset.ed);editEx=x.id;$('#exSub').value=x.subjectId;$('#exDate').value=x.date;$('#exTime').value=x.time||'';$('#exNote').value=x.note||'';$('#exKind').value=x.kind||'Parcial';$('#exW').value=x.weight?C.fnum(+x.weight):'';$('#exFormT').textContent='Editar examen';$('#exFormCard').scrollIntoView({behavior:'smooth'})}};
 
 /* ---------- apuntes (PDF) ---------- */
 let docF='',pdfjsP=null;
@@ -436,6 +438,10 @@ const bind=(id,k,fn)=>{const el=$(id);el.checked=!!S.settings[k];el.onchange=asy
 bind('#oSound','sound');bind('#oBkPdf','bkPdf');bind('#oWake','wake',el=>{if(!el.checked)wake(false)});bind('#oAuto','auto');
 bind('#oNotif','notif',async el=>{if(el.checked){if(!('Notification' in window)){el.checked=false;S.settings.notif=false;toast('Este navegador no admite avisos');return}const p=await Notification.requestPermission();if(p!=='granted'){el.checked=false;S.settings.notif=false;toast('Permiso de avisos denegado')}}});
 async function renderSettings(){try{const e=await navigator.storage?.estimate?.();const pers=await navigator.storage?.persisted?.();$('#stor').textContent=(e?`Usando ${(e.usage/1048576).toFixed(1)} MB. `:'')+`${S.docs.length} PDF guardados. `+(pers?'Almacenamiento protegido: el navegador no lo borrará solo.':'Consejo: instala la app para que el navegador no borre tus datos.')}catch(er){}}
+async function buildBackup(){const pdf=[];if(S.settings.bkPdf)for(const r of await idb.all('pdf'))pdf.push({id:r.id,data:await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(r.blob)})});
+ return new File([JSON.stringify({app:'plan-de-vuelo',v:2,at:new Date().toISOString(),state:S,docs:await idb.all('docs'),quiz:await idb.all('quiz'),pdf})],`plan-de-vuelo-copia-${dkey(Date.now())}.json`,{type:'application/json'})}
+$('#bshare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.json',{type:'application/json'})]}));
+$('#bshare').onclick=async()=>{const st=$('#bkStat');st.textContent='Preparando copia…';try{const f=await buildBackup();await navigator.share({files:[f],title:'Copia de Plan de vuelo'});st.textContent='Copia compartida. En el otro dispositivo: Ajustes → Importar copia.'}catch(e){st.textContent=e?.name==='AbortError'?'':'No se pudo compartir: '+(e.message||e)}};
 $('#bexp').onclick=async()=>{const st=$('#bkStat');st.textContent='Preparando copia…';
  try{const pdf=[];if(S.settings.bkPdf)for(const r of await idb.all('pdf'))pdf.push({id:r.id,data:await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(r.blob)})});
   const data={app:'plan-de-vuelo',v:2,at:new Date().toISOString(),state:S,docs:await idb.all('docs'),quiz:await idb.all('quiz'),pdf};
@@ -474,7 +480,7 @@ async function checkInstall(sel='#instChk'){const rows=[],ok=(c,t,h)=>rows.push(
  ok(location.protocol==='https:'||location.hostname==='localhost','Conexión segura (https)','Abre la app desde tu enlace https://…github.io/…');
  let man=null;try{const r=await fetch('manifest.webmanifest',{cache:'no-store'});man=r.ok?await r.json():null}catch(e){}
  ok(!!man,'Archivo manifest.webmanifest','Falta en GitHub: súbelo junto a index.html.');
- const files=['icon-192.png','icon-512.png','icon-maskable-512.png','spa.traineddata','pdf.min.js','pdf.worker.min.js','qgen.js','visor.js','progreso.js','calendario.js','sw.js'];
+ const files=['icon-192.png','icon-512.png','icon-maskable-512.png','spa.traineddata','pdf.min.js','pdf.worker.min.js','qgen.js','visor.js','progreso.js','calendario.js','notas.js','tiempo.js','sync.js','sw.js'];
  const miss=[];if(navigator.onLine!==false)for(const f of files){try{const r=await fetch(f);if(!r.ok)miss.push(f)}catch(e){miss.push(f)}}
  ok(!miss.length,'Iconos y archivos de la app',miss.length?'Faltan en GitHub: '+miss.join(', ')+'. Súbelos en la misma carpeta que index.html.':'');
  let sw=false;try{sw=!!(await navigator.serviceWorker?.getRegistration())?.active}catch(e){}
@@ -486,10 +492,11 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!naviga
 /* ---------- módulos: visor, progreso, calendario ---------- */
 const HOOKS=[],DELSUB=[];
 const C={get S(){return S},$,esc,uid,dkey,pday,today0,daysLeft,fdate,sub,sname,scol,fmin,minsOn,idb,pdfjs,norm,docSents,save,render,toast,snapThen,
- pdfOpt:PDFOPT,onRender:f=>HOOKS.push(f),onDeleteSubject:f=>DELSUB.push(f),go:v=>{location.hash=v},
+ pdfOpt:PDFOPT,onRender:f=>HOOKS.push(f),onSave:f=>SAVEHOOKS.push(f),
+ replaceState:s2=>{S={...structuredClone(DEF),...s2,settings:{...DEF.settings,...s2.settings}};saveNow();for(const k in DOCS)delete DOCS[k];render()},onDeleteSubject:f=>DELSUB.push(f),go:v=>{location.hash=v},
  goTests:sid=>{location.hash='tests';setTimeout(()=>{$('#gSub').value=sid;renderGenDocs();$('#genCard').scrollIntoView({behavior:'smooth'})},30)},
  startWith:sid=>{pickSubj(sid);if(location.hash!=='#hoy')location.hash='hoy';setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),30)}};
-C.visor=initVisor(C);initProgreso(C);initCalendario(C);
+initNotas(C);C.visor=initVisor(C);initProgreso(C);initCalendario(C);initTiempo(C);initSync(C);
 route();render();drawT();
 }
 </script>
